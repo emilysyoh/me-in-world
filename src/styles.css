@@ -450,10 +450,10 @@ button.miniDay{cursor:pointer;font-weight:800;}
 #homeActions .ioBtn:hover{background:rgba(209,213,219,.95);}
 #homeActions #addTripBtn{width:48px;height:48px;padding:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;}
 
-/* 홈 카드: 대표 사진 */
-.tripCard.hasCover{background:var(--cover) center / cover no-repeat, var(--accent, #e5e7eb) !important;}
-.tripCard.hasCover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,.42) 0%, rgba(0,0,0,.12) 45%, rgba(0,0,0,0) 70%);pointer-events:none;}
-.tripCard.hasCover .tripTitle,.tripCard.hasCover .tripDates{position:relative;color:#fff !important;text-shadow:0 1px 8px rgba(0,0,0,.45);opacity:1;}
+/* 홈 카드: 대표 사진 — 제목·날짜 아래 액자처럼 */
+.tripCard.withCover{display:flex !important;flex-direction:column;}
+.tripCover{margin-top:auto;padding-top:14px;width:100%;}
+.tripCover img{display:block;width:100%;aspect-ratio:16 / 10;object-fit:cover;border-radius:14px;background:rgba(255,255,255,.4);box-shadow:0 2px 8px rgba(0,0,0,.12);pointer-events:none;user-select:none;}
 
 /* 스팟 사진 */
 .iconBtnPhoto{width:40px;height:40px;border-radius:10px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.7);cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;}

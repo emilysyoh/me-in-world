@@ -12,11 +12,10 @@ function TripCard({ trip, userName, readOnly, showVisibility, onOpen, onDelete }
   return (
     <div
       ref={setNodeRef}
-      className={"tripCard" + (isDragging ? " dragging" : "") + (readOnly ? "" : " draggable") + (cover ? " hasCover" : "")}
+      className={"tripCard" + (isDragging ? " dragging" : "") + (readOnly ? "" : " draggable") + (cover ? " withCover" : "")}
       style={{
         "--accent": trip.color || "#e5e7eb",
         "--titleColor": trip.titleColor || "#111827",
-        ...(cover ? { "--cover": `url("${cover}")` } : null),
         transform: CSS.Transform.toString(transform),
         transition,
       }}
@@ -52,6 +51,11 @@ function TripCard({ trip, userName, readOnly, showVisibility, onOpen, onDelete }
         {where}
       </div>
       <div className="tripDates">{trip.startDate && trip.endDate ? cardDateRange(trip.startDate, trip.endDate) : "날짜 미정"}</div>
+      {cover && (
+        <div className="tripCover">
+          <img src={cover} alt="" draggable={false} />
+        </div>
+      )}
     </div>
   );
 }
