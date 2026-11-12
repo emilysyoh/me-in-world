@@ -170,8 +170,7 @@ function svg(c, f = FRUITS[0]) {
     ${c.eyePatches || ""}
     ${c.nearEarFront ? `<g class="ears">${c.nearEarFront}</g>` : ""}
     ${c.eyePatches
-      ? `<ellipse cx="62" cy="62" rx="2.9" ry="3.3" fill="#FFFFFF"/><ellipse cx="80" cy="61.5" rx="2.6" ry="3" fill="#FFFFFF"/>
-    <ellipse cx="62.3" cy="62.4" rx="1.8" ry="2.2" fill="${L}"/><ellipse cx="80.2" cy="61.9" rx="1.6" ry="2" fill="${L}"/>`
+      ? `<circle cx="63.2" cy="60.4" r="1.7" fill="#FFFFFF"/><circle cx="81" cy="60" r="1.5" fill="#FFFFFF"/>`
       : `<ellipse cx="62" cy="62" rx="3" ry="3.6" fill="${L}"/>
     <ellipse cx="80" cy="61.5" rx="2.6" ry="3.3" fill="${L}"/>
     ${eyeW(62, 62)}${eyeW(80, 61.6, 0.9)}`}
