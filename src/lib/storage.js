@@ -11,7 +11,7 @@ const EXPORT_VERSION = 1;
 export function normalizeState(raw) {
   const state = raw && typeof raw === "object" ? raw : {};
   if (typeof state.userName !== "string") state.userName = "";
-  if (state.viewMode !== "calendar") state.viewMode = "cards";
+  if (!["calendar", "map"].includes(state.viewMode)) state.viewMode = "cards";
   if (state.calendarYear == null) state.calendarYear = new Date().getFullYear();
   if (!Array.isArray(state.trips)) state.trips = [];
   // 모달 작업용 임시값은 저장하지 않는다

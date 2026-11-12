@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { downloadBackup, parseBackup, mergeImported } from "./lib/storage.js";
-import { applyPreset } from "./lib/themes.js";
+import { applyTheme } from "./lib/themes.js";
 import { uid, resizeDays, defaultDays } from "./lib/trip.js";
 import HomeCards from "./components/HomeCards.jsx";
 import CalendarView from "./components/CalendarView.jsx";
+import HomeMap from "./components/HomeMap.jsx";
 import TripDetail from "./components/TripDetail.jsx";
 import NameModal from "./components/NameModal.jsx";
 import TripModal from "./components/TripModal.jsx";
@@ -67,7 +68,7 @@ export default function Workspace({ initial, onChange, readOnly = false, cloud =
           endDate: form.endDate,
           visibility: form.visibility,
         });
-        applyPreset(t, form.themeKey);
+        applyTheme(t, form.themeKey, form.customHex);
         resizeDays(t);
       } else {
         const t = {
@@ -81,7 +82,7 @@ export default function Workspace({ initial, onChange, readOnly = false, cloud =
           visibility: form.visibility,
           days: [],
         };
-        applyPreset(t, form.themeKey);
+        applyTheme(t, form.themeKey, form.customHex);
         if (t.startDate && t.endDate) resizeDays(t);
         else t.days = defaultDays(3);
         st.trips.unshift(t);
@@ -142,11 +143,14 @@ export default function Workspace({ initial, onChange, readOnly = false, cloud =
               </>
             )}
             <div className="seg" id="viewSeg">
-              <button className={state.viewMode !== "calendar" ? "active" : ""} onClick={() => update((st) => (st.viewMode = "cards"))}>
+              <button className={state.viewMode !== "calendar" && state.viewMode !== "map" ? "active" : ""} onClick={() => update((st) => (st.viewMode = "cards"))}>
                 카드
               </button>
               <button className={state.viewMode === "calendar" ? "active" : ""} onClick={() => update((st) => (st.viewMode = "calendar"))}>
                 캘린더
+              </button>
+              <button className={state.viewMode === "map" ? "active" : ""} onClick={() => update((st) => (st.viewMode = "map"))}>
+                지도
               </button>
             </div>
             {!readOnly && (
@@ -167,7 +171,9 @@ export default function Workspace({ initial, onChange, readOnly = false, cloud =
       {banner}
 
       {!currentTrip &&
-        (state.viewMode === "calendar" ? (
+        (state.viewMode === "map" ? (
+          <HomeMap trips={state.trips} userName={state.userName || "Me"} onOpen={setCurrentTripId} />
+        ) : state.viewMode === "calendar" ? (
           <CalendarView
             trips={state.trips}
             userName={state.userName || "Me"}

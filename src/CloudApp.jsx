@@ -208,7 +208,7 @@ export default function CloudApp({ session, profile }) {
   const prefs = loadPrefs(uid);
   const initial = {
     userName: profile.display_name,
-    viewMode: prefs.viewMode === "calendar" ? "calendar" : "cards",
+    viewMode: ["calendar", "map"].includes(prefs.viewMode) ? prefs.viewMode : "cards",
     calendarYear: prefs.calendarYear || new Date().getFullYear(),
     trips,
   };

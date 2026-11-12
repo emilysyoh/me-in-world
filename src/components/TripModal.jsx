@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { THEME_PRESETS } from "../lib/themes.js";
+import ColorPicker from "./ColorPicker.jsx";
 
 // 여행 추가 / 편집 모달
 export default function TripModal({ trip, cloud = false, onClose, onSave, onDelete }) {
@@ -12,6 +12,7 @@ export default function TripModal({ trip, cloud = false, onClose, onSave, onDele
   const [startDate, setStartDate] = useState(trip?.startDate || "");
   const [endDate, setEndDate] = useState(trip?.endDate || "");
   const [themeKey, setThemeKey] = useState(trip?.themeKey || "Sky");
+  const [customHex, setCustomHex] = useState(trip?.themeKey === "custom" ? trip.color : "");
   const [visibility, setVisibility] = useState(trip?.visibility === "public" ? "public" : "private");
 
   function save() {
@@ -31,6 +32,7 @@ export default function TripModal({ trip, cloud = false, onClose, onSave, onDele
       startDate: s,
       endDate: e,
       themeKey,
+      customHex,
       visibility,
     });
   }
@@ -98,13 +100,14 @@ export default function TripModal({ trip, cloud = false, onClose, onSave, onDele
 
           <div className="field">
             <label>테마 컬러</label>
-            <select value={themeKey} onChange={(e) => setThemeKey(e.target.value)}>
-              {THEME_PRESETS.map((p) => (
-                <option key={p.key} value={p.key}>
-                  {p.key}
-                </option>
-              ))}
-            </select>
+            <ColorPicker
+              themeKey={themeKey}
+              customHex={customHex}
+              onChange={(key, hex) => {
+                setThemeKey(key);
+                if (hex) setCustomHex(hex);
+              }}
+            />
           </div>
 
           {cloud && (

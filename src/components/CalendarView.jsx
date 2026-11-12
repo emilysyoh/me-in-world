@@ -40,7 +40,7 @@ export default function CalendarView({ trips, userName, year, onYear, onOpen }) 
                   <div
                     key={t.id}
                     className="tripBar"
-                    style={{ "--accent": presetForTrip(t).themeAccent }}
+                    style={{ "--accent": t.color || presetForTrip(t).themeAccent }}
                     title={titleForTrip(t, userName)}
                     onClick={() => onOpen(t.id)}
                   >
