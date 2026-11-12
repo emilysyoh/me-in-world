@@ -1,0 +1,296 @@
+html, body, input, button, textarea, select { 
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Arial, sans-serif;
+      font-weight: 500;
+    }
+
+    :root{
+      --ink:#111827;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --shadow: 0 8px 22px rgba(17,24,39,.10);
+
+      /* Home theme */
+      --homeBg:#f3f4f6;         /* light gray */
+      --homeAccent:#fff2b3;     /* pale yellow */
+      --homeAccentStrong:#ffe08a;
+      --homeCard:#ffffff;
+      --homeControl:#ffffff;
+
+      /* Detail theme */
+      --detailBg:#f3f4f6;       /* light gray */
+      --detailAccent:#e5e7eb;   /* will be overridden per trip */
+      --detailControl: color-mix(in srgb, var(--detailAccent) 18%, #ffffff 82%);
+
+      /* Common */
+      --card:#ffffff;
+      --radius:18px;
+      --emojiBg:#e5e7eb; /* opaque light gray */
+    }
+    *{box-sizing:border-box}
+    body{margin:0;color:var(--ink);background: var(--homeBg);}
+    body.home-mode{background: var(--homeBg);}
+    body.detail-mode{background: var(--detailBg);}
+    .app{max-width: 100%;margin:0 auto;padding:28px 20px 40px;}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
+    .brand{font-size:40px;font-weight:600;letter-spacing:-0.02em;}
+    /* Brand with logo (logo on the right) */
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      white-space:nowrap;
+    }
+    #brandLogo{
+      height:28px;
+      width:auto;
+      display:block;
+      border-radius:6px;
+    }
+
+    .actions{display:flex;gap:10px;align-items:center;}
+    .btn{border:1px solid var(--line);background:var(--homeControl);padding:12px 14px;border-radius:14px;font-weight:600;cursor:pointer;}
+    .btn.primary{background:var(--homeAccentStrong);color:var(--ink);border-color:rgba(0,0,0,.06);}
+    body.detail-mode .btn.primary{background:var(--detailAccent);color:var(--ink);}
+    .btn.ghost{background:transparent;}
+    .btn.small{padding:10px 12px;border-radius:12px;font-weight:600;}
+    .seg{display:flex;background:var(--homeAccent);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;}
+    .seg button{border:0;background:transparent;padding:10px 14px;border-radius:999px;font-weight:600;cursor:pointer;color:var(--muted);}
+    .seg button.active{background:var(--card);color:var(--ink);box-shadow:0 6px 18px rgba(17,24,39,.06);}
+
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px;}
+    @media (max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));}.brand{font-size:34px;}}
+    @media (max-width:640px){.grid{grid-template-columns:1fr;}.brand{font-size:30px;}.app{padding:18px 14px 28px;}}
+    .tripCard{border:1px solid var(--line);border-radius:22px;padding:18px;background:var(--homeCard);cursor:pointer;position:relative;overflow:hidden;min-height:150px;}
+    .tripCard::before{content:"";position:absolute;inset:0;background:var(--accent,#f5f5f5);opacity:.22;pointer-events:none;}
+    .tripTitle{position:relative;font-size:22px;font-weight:700;letter-spacing:-0.02em;margin:0 0 10px 0;line-height:1.15;}
+    .tripDates{margin-top:8px;font-weight:700;color:var(--ink);letter-spacing:0.01em;}
+    .tripPlus{display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;background:transparent;border:2px dashed var(--line);}
+
+    .calendarBar{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:10px;}
+    .yearBtn{border:1px solid var(--line);background:var(--homeAccent);padding:12px 16px;border-radius:16px;font-weight:700;cursor:pointer;min-width:150px;text-align:center;}
+    .months{margin-top:14px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;}
+    @media (max-width:980px){.months{grid-template-columns:repeat(3,minmax(0,1fr));}}
+    @media (max-width:640px){.months{grid-template-columns:repeat(2,minmax(0,1fr));}}
+    .monthCell{border:1px solid var(--line);border-radius:18px;background:var(--homeCard);overflow:hidden;min-height:260px;display:flex;flex-direction:column;}
+    .monthHead{padding:10px 12px;font-weight:600;border-bottom:1px solid var(--line);background:var(--homeControl);}
+    .monthBody{padding:10px 0 12px;display:flex;flex-direction:column;gap:10px;}
+    .tripBar{border-radius:0;padding:10px 12px;font-weight:700;cursor:pointer;border:0;background:var(--accent,#eaeaea);color:var(--ink);display:flex;align-items:center;justify-content:center;height:44px;}
+
+    .detailWrap{border:1px solid var(--line);border-radius:24px;background:var(--card);overflow:hidden;}
+    .detailTop{padding:16px 16px 12px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;background:var(--detailControl);}
+    .detailTop h2{margin:0;font-size:26px;font-weight:950;letter-spacing:-0.02em;}
+    .detailTop .meta{margin-top:6px;color:var(--muted);font-weight:600;font-size:14px;}
+    .dayTabs{display:flex;gap:8px;padding:12px 12px 0;flex-wrap:wrap;}
+    .tab{border:1px solid var(--line);background:var(--detailControl);padding:10px 12px;border-radius:999px;font-weight:700;cursor:pointer;color:var(--muted);}
+    .tab.active{background:var(--detailAccent);color:var(--ink);}
+    .content{display:grid;grid-template-columns:420px 1fr;gap:0;min-height:520px;}
+    @media (max-width:980px){.content{grid-template-columns:1fr;min-height:auto;}}
+    .left{border-right:1px solid var(--line);padding:12px;background:transparent;}
+    @media (max-width:980px){.left{border-right:0;}}
+    .right{position:relative;min-height:520px;}
+    #map{position:absolute;inset:0;}
+
+    /* Stop cards (draggable) */
+    .stop{
+      border:1px solid rgba(0,0,0,.10);
+      border-radius:16px;
+      padding:10px;
+      margin-bottom:8px;
+      background: var(--detailControl);
+      cursor: grab;
+      user-select:none;
+    }
+    .stop:active{ cursor: grabbing; }
+    .stop.dragging{ opacity:.65; }
+    .stop.drop-target{ outline:2px solid rgba(59,130,246,.35); }
+
+    .spotHeader{display:grid;grid-template-columns: 34px 52px 1fr 40px;align-items:center;gap:8px;}
+    .emojiBtn{ border:0; background:transparent; padding:0; cursor:pointer; font-size:16px; line-height:1; }
+    .timeWrap{ display:flex; align-items:center; gap:4px; }
+    .timeWrap input{ width:22px; border:0; outline:none; background:transparent; padding:0; text-align:center; font-size:12px; color:rgba(17,24,39,.75); }
+    .timeWrap .colon{ color:rgba(17,24,39,.55); font-size:12px; }
+    .spotNameWrap{display:flex;align-items:center;gap:8px;border:1px solid rgba(0,0,0,.10);background: rgba(255,255,255,.75);border-radius:10px;padding:7px 9px;}
+    .spotNum{font-size:11px;font-weight:600;min-width:24px;text-align:right;color:rgba(17,24,39,.70);}
+    .spotNameWrap input{border:0;background:transparent;outline:none;width:100%;font-weight:500;font-size:12px;}
+    .iconBtnX{width:40px;height:40px;border-radius:10px;border:1px solid rgba(0,0,0,.12);background: rgba(255,255,255,.70);cursor:pointer;font-weight:650;color:#b45309;display:flex;align-items:center;justify-content:center;}
+    .iconBtnX:hover{background: rgba(255,255,255,.86);}
+
+    .qRow{margin-top:10px;display:grid;grid-template-columns:1fr 40px;gap:8px;align-items:center;}
+    .qRow input{border:1px solid rgba(0,0,0,.10);background:#fff;border-radius:10px;padding:9px 10px;outline:none;font-weight:500;font-size:12px;}
+    .iconBtnCheck{width:40px;height:40px;border-radius:10px;border:1px solid rgba(0,0,0,.12);background: rgba(255,255,255,.70);cursor:pointer;font-weight:700;color:#047857;display:flex;align-items:center;justify-content:center;}
+    .iconBtnCheck:hover{background: rgba(255,255,255,.86);}
+    .spotFoot{margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+    .statusLine{display:flex;align-items:center;gap:8px;font-weight:500;color:rgba(17,24,39,.75);font-size:11px;}
+    .statusDot{width:12px;height:12px;border-radius:4px;border:1px solid rgba(0,0,0,.14);background: rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;color:#047857;}
+    .hintRight{font-weight:600;color:rgba(17,24,39,.65);font-size:11px;}
+
+    .hint{color:var(--muted);font-weight:700;font-size:12px;line-height:1.35;margin:8px 2px 0;}
+
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;padding:18px;z-index:9999;}
+    .overlay.show{display:flex;}
+    .modal{width:min(640px,100%);background:var(--card);border-radius:22px;border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.22);overflow:hidden;}
+    .modalHead{padding:14px 16px;background:var(--homeAccent);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;}
+    .modalHead h3{margin:0;font-size:16px;font-weight:950;}
+    .modalBody{padding:16px;display:grid;gap:12px;}
+    .field{display:grid;gap:6px;}
+    .field label{font-weight:700;color:var(--muted);font-size:12px;}
+    .field input,.field select{border:1px solid var(--line);border-radius:14px;padding:12px 12px;font-weight:850;outline:none;}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    @media (max-width:640px){.row2{grid-template-columns:1fr;}}
+    .tog{display:flex;gap:10px;align-items:center;}
+    .chip{border:1px solid var(--line);background:#fff;padding:10px 12px;border-radius:999px;font-weight:700;cursor:pointer;color:var(--muted);user-select:none;}
+    .chip.active{background:#f3f4f6;color:var(--ink);}
+    .modalFoot{padding:14px 16px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;background:#fff;}
+    .danger{color:#ef4444;border-color:rgba(239,68,68,.35);}
+
+    .emojiBadge{width:34px;height:34px;border-radius:999px;background:var(--emojiBg);display:flex;align-items:center;justify-content:center;font-size:18px;border:1px solid rgba(0,0,0,.08);}
+    .emojiPop{
+      position:absolute; top:22px; left:0;
+      display:none;
+      grid-template-columns: repeat(8, 24px);
+      gap:6px;
+      padding:10px;
+      border:1px solid rgba(0,0,0,.14);
+      background:#fff;
+      border-radius:12px;
+      z-index:9999;
+    }
+    .emojiPop.open{ display:grid; }
+    .emojiOpt{
+      width:24px;height:24px;
+      border-radius:8px;
+      border:1px solid rgba(0,0,0,.08);
+      background:#fff;
+      display:flex;align-items:center;justify-content:center;
+      cursor:pointer;
+      font-size:15px;
+    }
+    .emojiOpt:hover{ background:rgba(0,0,0,.04); }
+
+    /* Home cards layout */
+    #tripGrid{display:flex !important;flex-wrap:wrap !important;gap:25px !important;justify-content:flex-start !important;align-items:stretch !important;}
+    .tripCard{width:220px !important;min-height:260px !important;border-radius:28px !important;padding:18px !important;text-align:center !important;background: var(--accent, #e5e7eb) !important;box-shadow: 0 3px 10px rgba(0,0,0,.14) !important;}
+    .tripCard .tripTitle{font-size:24px !important;line-height:1.32 !important;font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Arial, sans-serif !important;font-weight:700 !important;color: var(--titleColor, #111827) !important;}
+    .tripCard .tripDates{font-size:14.4px !important;font-weight:700 !important;color:#111827 !important;}
+    .tripCard.tripPlus{display:flex !important;align-items:center !important;justify-content:center !important;cursor:pointer;background: transparent !important;border:2px dashed rgba(0,0,0,.16) !important;box-shadow:none !important;}
+    .tripDelBtn{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:999px;border:1px solid rgba(0,0,0,.14);background: rgba(255,255,255,.55);color: rgba(17,24,39,.85);cursor:pointer;font-size:12px;line-height:28px;display:flex;align-items:center;justify-content:center;z-index:20 !important;}
+    .tripDelBtn:hover{ background: rgba(255,255,255,.85); }
+
+    /* Year modal */
+    .modalOverlay{position:fixed; inset:0; background:rgba(0,0,0,.35);display:none; align-items:center; justify-content:center;z-index:10000;}
+    .modalCard{width:340px;border:1px solid rgba(0,0,0,.12);border-radius:18px;background:#fff;padding:14px;}
+    .modalHead2{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+    .modalTitle{font-weight:700; letter-spacing:-.2px;}
+    .modalClose{border:0; background:transparent; cursor:pointer; font-size:16px;}
+    .yearGrid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+    .yearOpt{border:1px solid #e5e7eb; background:#fff; border-radius:10px; padding:10px 0; font-size:12px; cursor:pointer;}
+    .yearOpt.active{background:#f3f4f6; border-color:#d1d5db;}
+
+    /* Detail header right */
+    .tripHeaderRight{display:flex;gap:10px;align-items:center;justify-content:flex-end;}
+    .themeDot{width:18px;height:18px;border-radius:999px;border:1px solid rgba(0,0,0,.12);}
+    #detailGearBtn{background: rgba(229,231,235,.85);border: 1px solid rgba(0,0,0,.12);color: rgba(17,24,39,.85);width:34px; height:34px;border-radius:999px;display:flex; align-items:center; justify-content:center;cursor:pointer;font-size:14px;}
+    #detailGearBtn:hover{ background: rgba(209,213,219,.95); }
+  
+/* ===== v26 UI chrome: force light-gray (GitHub Pages safe) ===== */
+:root{
+  --uiChrome: #e5e7eb;       /* light gray */
+  --uiChromeBorder: rgba(0,0,0,.10);
+}
+
+/* Trip edit modal header (and name modal header) */
+#tripOverlay .modalHead,
+#nameOverlay .modalHead{
+  background: var(--uiChrome) !important;
+  border-bottom: 1px solid var(--uiChromeBorder) !important;
+}
+
+/* Home top controls: view toggle + add button */
+#viewSeg{
+  background: rgba(229,231,235,.75) !important;
+  border-color: var(--uiChromeBorder) !important;
+}
+#viewSeg button.active{
+  background:#ffffff !important;
+  color: var(--ink) !important;
+}
+#addTripBtn{
+  background: rgba(229,231,235,.85) !important;
+  border-color: rgba(0,0,0,.12) !important;
+  color: rgba(17,24,39,.85) !important;
+}
+#addTripBtn:hover{ background: rgba(209,213,219,.95) !important; }
+
+/* Trip edit modal: delete button as full-width row under theme select */
+#tripOverlay .modalDeleteRow{
+  padding: 0;
+  margin-top: 12px;
+}
+#tripOverlay .modalDeleteRow .btn.full{
+  width:100% !important;
+  justify-content:center !important;
+  padding:12px 14px !important;
+  border-radius:14px !important;
+}
+
+/* Brand logo */
+.brandWrap{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+#brandLogo{
+  height:48px;
+  width:auto;
+  display:block;
+}
+@media (max-width:640px){
+  #brandLogo{ height:34px; }
+}
+
+
+/* Force specific controls to light-gray (fix yellow regressions) */
+#saveTripBtn.btn.primary{
+  background:#e5e7eb !important;
+  border-color:rgba(0,0,0,.12) !important;
+  color:rgba(17,24,39,.88) !important;
+}
+#saveTripBtn.btn.primary:hover{ background:#d1d5db !important; }
+
+#yearBtn{
+  background:#e5e7eb !important;
+  border-color:rgba(0,0,0,.12) !important;
+  color:rgba(17,24,39,.88) !important;
+}
+#yearBtn:hover{ background:#d1d5db !important; }
+
+
+/* Spot name: bold text only (no box) */
+.spotNameWrap{
+  background:transparent !important;
+  border:0 !important;
+  padding:0 !important;
+  gap:8px !important;
+}
+.spotNameWrap input{
+  background:transparent !important;
+  border:0 !important;
+  padding:0 !important;
+  font-weight:700 !important;
+  color:rgba(17,24,39,.92) !important;
+}
+.spotNameWrap input::placeholder{ color:rgba(17,24,39,.35) !important; }
+.spotNameWrap input:focus{ outline:none !important; }
+
+/* ===== React port additions ===== */
+#root{min-height:100vh;}
+.overlay.show{display:flex;}
+.modalOverlay.show{display:flex;}
+.ioBtn{border:1px solid rgba(0,0,0,.12);background:rgba(229,231,235,.85);color:rgba(17,24,39,.85);padding:10px 12px;border-radius:12px;font-weight:600;cursor:pointer;font-size:13px;}
+.ioBtn:hover{background:rgba(209,213,219,.95);}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(17,24,39,.92);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:13px;z-index:20000;}
+@media (max-width:640px){
+  .topbar{flex-wrap:wrap;}
+  .tripCard{width:calc(50% - 13px) !important;min-height:200px !important;}
+  .tripCard .tripTitle{font-size:20px !important;}
+}
