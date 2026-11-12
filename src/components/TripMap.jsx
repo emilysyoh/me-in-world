@@ -18,11 +18,13 @@ export default function TripMap({ isDomestic, stops }) {
   const boxRef = useRef(null);
   const engineRef = useRef(null); // { type, map, ... }
   const [ready, setReady] = useState(0); // 지도가 새로 만들어질 때마다 증가
+  const [kakaoFailed, setKakaoFailed] = useState(false);
 
   // 1) 지도 만들기 (국내/해외가 바뀌면 다시 만든다)
   useEffect(() => {
     let cancelled = false;
     const box = boxRef.current;
+    setKakaoFailed(false);
 
     function makeLeaflet() {
       const map = L.map(box, { zoomControl: true, attributionControl: true });
@@ -52,7 +54,9 @@ export default function TripMap({ isDomestic, stops }) {
           setReady((n) => n + 1);
         })
         .catch(() => {
-          if (!cancelled) makeLeaflet(); // 카카오 실패 → OSM
+          if (cancelled) return;
+          setKakaoFailed(true);
+          makeLeaflet(); // 카카오 실패 → OSM
         });
     } else {
       makeLeaflet();
@@ -122,5 +126,14 @@ export default function TripMap({ isDomestic, stops }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sig, ready]);
 
-  return <div id="map" ref={boxRef} />;
+  return (
+    <div style={{ position: "absolute", inset: 0 }}>
+      <div id="map" ref={boxRef} />
+      {kakaoFailed && (
+        <div className="mapNotice">
+          카카오맵을 불러오지 못해 OSM으로 표시 중이에요. Kakao Developers → 플랫폼 → Web에 <b>{window.location.origin}</b> 이 등록돼 있는지 확인해 주세요.
+        </div>
+      )}
+    </div>
+  );
 }
