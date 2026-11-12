@@ -403,3 +403,29 @@ button,input,select,textarea{font-family:inherit;}
 .calBar:not(.end){margin-right:0;}
 .calBar:hover{filter:brightness(.96);}
 @media (max-width:640px){.calWeek{min-height:84px;}.calBar{font-size:11px;padding:0 4px;}.calTitle{font-size:20px;min-width:120px;}}
+
+/* 1년 보기: 월 달력 12개 */
+.yearGridCal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}
+@media (max-width:1100px){.yearGridCal{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media (max-width:780px){.yearGridCal{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media (max-width:480px){.yearGridCal{grid-template-columns:minmax(0,1fr);}}
+.miniMonth{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px;}
+.miniTitle{align-self:flex-start;border:0;background:transparent;font:inherit;font-size:16px;font-weight:800;padding:2px 4px;border-radius:8px;cursor:pointer;color:var(--ink);}
+.miniTitle:hover{background:#f3f4f6;}
+.miniGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:3px;}
+.miniWd{text-align:center;font-size:10.5px;font-weight:700;color:var(--muted);padding-bottom:2px;}
+.miniWd.sun,.miniDay.sun{color:#dc2626;}
+.miniWd.sat,.miniDay.sat{color:#2563eb;}
+.miniDay{height:24px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;color:var(--ink);position:relative;border:0;padding:0;background:transparent;font-family:inherit;}
+button.miniDay{cursor:pointer;font-weight:800;}
+.miniDay.rl{border-top-left-radius:999px;border-bottom-left-radius:999px;}
+.miniDay.rr{border-top-right-radius:999px;border-bottom-right-radius:999px;}
+.miniDay.today{box-shadow:inset 0 0 0 2px #111827;border-radius:999px;}
+.miniMore{position:absolute;right:2px;top:2px;width:5px;height:5px;border-radius:999px;background:#111827;}
+.miniTrips{display:grid;gap:3px;border-top:1px dashed var(--line);padding-top:7px;}
+.miniTrip{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:6px;border:0;background:transparent;padding:3px 4px;border-radius:8px;cursor:pointer;font:inherit;text-align:left;}
+.miniTrip:hover{background:#f3f4f6;}
+.miniTrip i{width:8px;height:8px;border-radius:999px;}
+.miniTripName{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.miniTripDate{font-size:11px;color:var(--muted);font-weight:600;}
+.miniTrip i{box-shadow:inset 0 0 0 1px rgba(17,24,39,.18);}
