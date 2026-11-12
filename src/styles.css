@@ -437,7 +437,7 @@ button.miniDay{cursor:pointer;font-weight:800;}
 #addTripBtn:hover{filter:brightness(.96);}
 
 /* 카드 끌어서 순서 바꾸기 */
-.tripCard.draggable{touch-action:manipulation;}
+.tripCard.draggable{touch-action:pan-y pinch-zoom;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
 .tripCard.dragging{z-index:20;box-shadow:0 18px 40px rgba(17,24,39,.22) !important;opacity:.95;cursor:grabbing;}
 
 /* 상단 메뉴: 모든 묶음을 같은 높이(48px) + 완전히 둥근 모서리로 통일 */

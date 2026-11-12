@@ -1,4 +1,4 @@
-import { DndContext, PointerSensor, TouchSensor, KeyboardSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
+import { DndContext, MouseSensor, TouchSensor, KeyboardSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, rectSortingStrategy, useSortable, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { cardTitleLines, cardDateRange } from "../lib/trip.js";
@@ -69,10 +69,11 @@ function TripCard({ trip, userName, readOnly, showVisibility, onOpen, onDelete }
 
 // 홈: 여행 카드 목록 + 추가 카드
 export default function HomeCards({ trips, userName, readOnly = false, showVisibility = false, onOpen, onDelete, onAdd, onReorder }) {
-  // 살짝 끌어야(6px) 드래그 시작 → 그냥 누르면 여행 열기. 휴대폰은 꾹 누르고(0.25초) 끌기
+  // 마우스: 살짝 끌면(6px) 드래그 → 그냥 누르면 여행 열기
+  // 터치: 꾹 누르고(0.35초) 끌어야 드래그 → 그냥 쓸면 평소처럼 스크롤
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 6 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 350, tolerance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
