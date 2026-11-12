@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 170" width="160" height="170" role="img" aria-label="포도 보따리를 메고 여행 떠나는 강아지">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -10 160 170" width="160" height="170" role="img" aria-label="포도 보따리를 메고 여행 떠나는 강아지">
   <style>
     .walk { animation: bob .6s ease-in-out infinite; }
     .legL { animation: stepL .6s ease-in-out infinite; transform-origin: 68px 124px; }
     .legR { animation: stepR .6s ease-in-out infinite; transform-origin: 88px 124px; }
     .bindle { animation: swing .6s ease-in-out infinite; transform-origin: 54px 108px; }
     .ears { animation: flop .6s ease-in-out infinite; transform-origin: 74px 44px; }
-    .shadow { animation: shadow .6s ease-in-out infinite; transform-origin: 80px 158px; }
+    .shadow { animation: shadow .6s ease-in-out infinite; transform-origin: 80px 150px; }
     .armR { animation: arm .6s ease-in-out infinite; transform-origin: 96px 96px; }
     @keyframes arm { 0%,100% { transform: rotate(8deg) } 50% { transform: rotate(-10deg) } }
     @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
@@ -16,10 +16,10 @@
     @keyframes shadow { 0%,100% { transform: scaleX(1); opacity: .18 } 50% { transform: scaleX(.86); opacity: .12 } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
   </style>
-  <ellipse class="shadow" cx="80" cy="158" rx="34" ry="6" fill="#2B2622" opacity=".18"/>
+  <ellipse class="shadow" cx="80" cy="150" rx="34" ry="6" fill="#2B2622" opacity=".18"/>
   <g stroke="#2B2622" stroke-width="3" stroke-linejoin="round" fill="#F3E1C7">
-    <path class="legR" d="M82 120 h12 v20 a6 6 0 0 1 -6 6 h-1 a6 6 0 0 1 -6 -6 z"/>
-    <path class="legL" d="M62 120 h12 v20 a6 6 0 0 1 -6 6 h-1 a6 6 0 0 1 -6 -6 z"/>
+    <path class="legR" d="M82 120 h12 v12 a6 6 0 0 1 -6 6 h-1 a6 6 0 0 1 -6 -6 z"/>
+    <path class="legL" d="M62 120 h12 v12 a6 6 0 0 1 -6 6 h-1 a6 6 0 0 1 -6 -6 z"/>
   </g>
   <g class="walk">
     <g class="ears" stroke="#2B2622" stroke-width="3" stroke-linejoin="round"><path d="M100 44 c12 -1 19 19 14 31 c-6 4 -12 -7 -15 -19 z" fill="#B07A4F"/></g>
@@ -27,8 +27,8 @@
     <path d="M48 104 c0 -18 14 -28 30 -28 s30 10 30 28 c0 14 -10 22 -30 22 s-30 -8 -30 -22 z" fill="#F3E1C7" stroke="#2B2622" stroke-width="3" stroke-linejoin="round"/>
     
     <circle class="armR" cx="101" cy="105" r="5.5" fill="#F3E1C7" stroke="#2B2622" stroke-width="3"/>
-    <path d="M52 86 c14 8 34 8 48 0 l2 8 c-16 9 -36 9 -52 0 z" fill="#E5484D" stroke="#2B2622" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M58 92 l-6 15 l10 -2 z" fill="#E5484D" stroke="#2B2622" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M52 86 c14 8 34 8 48 0 l2 8 c-16 9 -36 9 -52 0 z" fill="#8E6CC9" stroke="#2B2622" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M58 92 l-6 15 l10 -2 z" fill="#8E6CC9" stroke="#2B2622" stroke-width="3" stroke-linejoin="round"/>
     <g class="bindle">
       <path d="M50 110 L124 76" stroke="#8A5A3B" stroke-width="4.5" stroke-linecap="round"/>
       <g fill="#8E6CC9" stroke="#2B2622" stroke-width="2.5">

@@ -65,20 +65,20 @@ export const CHARACTERS = [
 // 보따리 과일: 모두 (128,80) 근처에서 막대에 묶여 매달린다
 export const FRUITS = [
   {
-    id: "strawberry", name: "딸기",
+    id: "strawberry", scarf: "#E5484D", name: "딸기",
     draw: () => `<path d="M112 80 c6 -7 26 -7 32 0 c6 10 -4 28 -16 34 c-12 -6 -22 -24 -16 -34 z" fill="#E5484D" stroke="${L}" stroke-width="${SW}" stroke-linejoin="round"/>
       <g fill="#FFE08A"><ellipse cx="120" cy="88" rx="1.4" ry="2.2" transform="rotate(-15 120 88)"/><ellipse cx="129" cy="86" rx="1.4" ry="2.2"/><ellipse cx="138" cy="88" rx="1.4" ry="2.2" transform="rotate(15 138 88)"/><ellipse cx="124" cy="96" rx="1.4" ry="2.2" transform="rotate(-10 124 96)"/><ellipse cx="134" cy="96" rx="1.4" ry="2.2" transform="rotate(10 134 96)"/><ellipse cx="129" cy="104" rx="1.4" ry="2.2"/></g>
       <path d="M128 80 l-10 -2 l6 -4 l-2 -7 l6 4 l6 -4 l-1 7 l7 3 l-10 3 z" fill="#5DB86A" stroke="${L}" stroke-width="2.5" stroke-linejoin="round"/>`,
   },
   {
-    id: "peach", name: "복숭아",
+    id: "peach", scarf: "#FF9E8F", name: "복숭아",
     draw: () => `<path d="M128 80 c-14 -2 -20 10 -18 20 c2 10 10 15 18 15 s16 -5 18 -15 c2 -10 -4 -22 -18 -20 z" fill="#FFB3A7" stroke="${L}" stroke-width="${SW}" stroke-linejoin="round"/>
       <path d="M128 83 c-5 9 -5 21 0 30" stroke="#E8897B" stroke-width="2.4" fill="none" stroke-linecap="round"/>
       <ellipse cx="136" cy="92" rx="4" ry="6" fill="#FFFFFF" opacity=".35"/>
       <path d="M128 80 c4 -8 12 -10 16 -8 c-2 6 -10 10 -16 8 z" fill="#5DB86A" stroke="${L}" stroke-width="2.5" stroke-linejoin="round"/>`,
   },
   {
-    id: "tangerine", name: "귤",
+    id: "tangerine", scarf: "#FF9A2E", name: "귤",
     draw: () => `<circle cx="128" cy="98" r="17" fill="#FFA53B" stroke="${L}" stroke-width="${SW}"/>
       <g fill="#E8861C"><circle cx="121" cy="94" r="1.2"/><circle cx="133" cy="92" r="1.2"/><circle cx="126" cy="104" r="1.2"/><circle cx="137" cy="101" r="1.2"/><circle cx="119" cy="103" r="1.2"/></g>
       <ellipse cx="135" cy="92" rx="3.5" ry="5" fill="#FFFFFF" opacity=".35"/>
@@ -86,20 +86,20 @@ export const FRUITS = [
       <path d="M128 79 c5 -7 13 -8 17 -5 c-3 6 -11 8 -17 5 z" fill="#5DB86A" stroke="${L}" stroke-width="2.5" stroke-linejoin="round"/>`,
   },
   {
-    id: "lemon", name: "레몬",
+    id: "lemon", scarf: "#F5C518", name: "레몬",
     draw: () => `<path d="M114 98 c-2 -2 -2 -5 1 -6 c4 -10 22 -14 30 -4 c3 0 4 3 2 6 c2 8 -6 18 -16 18 c-10 0 -17 -6 -17 -14 z" fill="#FFE45C" stroke="${L}" stroke-width="${SW}" stroke-linejoin="round"/>
       <ellipse cx="134" cy="96" rx="4" ry="5" fill="#FFFFFF" opacity=".4"/>
       <path d="M128 85 v-6" stroke="${L}" stroke-width="2.5" stroke-linecap="round"/>
       <path d="M128 81 c5 -7 13 -8 17 -5 c-3 6 -11 8 -17 5 z" fill="#5DB86A" stroke="${L}" stroke-width="2.5" stroke-linejoin="round"/>`,
   },
   {
-    id: "watermelon", name: "수박",
+    id: "watermelon", scarf: "#4FAE5B", name: "수박",
     draw: () => `<circle cx="128" cy="98" r="18" fill="#6BBE5A" stroke="${L}" stroke-width="${SW}"/>
       <path d="M128 81 c-6 6 -6 28 0 34 M119 84 c-6 6 -6 22 -1 28 M137 84 c6 6 6 22 1 28" stroke="#2F7D32" stroke-width="3" fill="none" stroke-linecap="round"/>
       <path d="M128 80 c0 -4 2 -6 5 -6" stroke="${L}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
   },
   {
-    id: "grape", name: "포도",
+    id: "grape", scarf: "#8E6CC9", name: "포도",
     draw: () => `<g fill="#8E6CC9" stroke="${L}" stroke-width="2.5">
         <circle cx="128" cy="111" r="6"/><circle cx="121" cy="103" r="6"/><circle cx="135" cy="103" r="6"/>
         <circle cx="116" cy="94" r="6"/><circle cx="128" cy="95" r="6"/><circle cx="140" cy="94" r="6"/>
@@ -125,14 +125,14 @@ function svg(c, f = FRUITS[0]) {
     ? `<ellipse cx="55" cy="72" rx="4.2" ry="2.8" fill="#F8B4C4" opacity=".9"/><ellipse cx="88" cy="71" rx="3.8" ry="2.6" fill="#F8B4C4" opacity=".9"/>`
     : `<ellipse cx="55" cy="71" rx="4.6" ry="3" fill="#F8B4C4" opacity=".9"/><ellipse cx="88" cy="70.5" rx="4" ry="2.8" fill="#F8B4C4" opacity=".9"/>`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 170" width="160" height="170" role="img" aria-label="${f.name} 보따리를 메고 여행 떠나는 ${c.name}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -10 160 170" width="160" height="170" role="img" aria-label="${f.name} 보따리를 메고 여행 떠나는 ${c.name}">
   <style>
     .walk { animation: bob .6s ease-in-out infinite; }
     .legL { animation: stepL .6s ease-in-out infinite; transform-origin: 68px 124px; }
     .legR { animation: stepR .6s ease-in-out infinite; transform-origin: 88px 124px; }
     .bindle { animation: swing .6s ease-in-out infinite; transform-origin: 54px 108px; }
     .ears { animation: flop .6s ease-in-out infinite; transform-origin: 74px 44px; }
-    .shadow { animation: shadow .6s ease-in-out infinite; transform-origin: 80px 158px; }
+    .shadow { animation: shadow .6s ease-in-out infinite; transform-origin: 80px 150px; }
     .armR { animation: arm .6s ease-in-out infinite; transform-origin: 96px 96px; }
     @keyframes arm { 0%,100% { transform: rotate(8deg) } 50% { transform: rotate(-10deg) } }
     @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
@@ -143,10 +143,10 @@ function svg(c, f = FRUITS[0]) {
     @keyframes shadow { 0%,100% { transform: scaleX(1); opacity: .18 } 50% { transform: scaleX(.86); opacity: .12 } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
   </style>
-  <ellipse class="shadow" cx="80" cy="158" rx="34" ry="6" fill="${L}" opacity=".18"/>
+  <ellipse class="shadow" cx="80" cy="150" rx="34" ry="6" fill="${L}" opacity=".18"/>
   <g stroke="${L}" stroke-width="${SW}" stroke-linejoin="round" fill="${legs}">
-    <path class="legR" d="M82 120 h12 v20 a6 6 0 0 1 -6 6 h-1 a6 6 0 0 1 -6 -6 z"/>
-    <path class="legL" d="M62 120 h12 v20 a6 6 0 0 1 -6 6 h-1 a6 6 0 0 1 -6 -6 z"/>
+    <path class="legR" d="M82 120 h12 v12 a6 6 0 0 1 -6 6 h-1 a6 6 0 0 1 -6 -6 z"/>
+    <path class="legL" d="M62 120 h12 v12 a6 6 0 0 1 -6 6 h-1 a6 6 0 0 1 -6 -6 z"/>
   </g>
   <g class="walk">
     ${c.farEar ? `<g class="ears" stroke="${L}" stroke-width="${SW}" stroke-linejoin="round">${c.farEar(c)}</g>` : ""}
@@ -154,8 +154,8 @@ function svg(c, f = FRUITS[0]) {
     <path d="M48 104 c0 -18 14 -28 30 -28 s30 10 30 28 c0 14 -10 22 -30 22 s-30 -8 -30 -22 z" fill="${c.body}" stroke="${L}" stroke-width="${SW}" stroke-linejoin="round"/>
     ${c.belly || ""}
     <circle class="armR" cx="101" cy="105" r="5.5" fill="${hand}" stroke="${L}" stroke-width="${SW}"/>
-    <path d="M52 86 c14 8 34 8 48 0 l2 8 c-16 9 -36 9 -52 0 z" fill="#E5484D" stroke="${L}" stroke-width="${SW}" stroke-linejoin="round"/>
-    <path d="M58 92 l-6 15 l10 -2 z" fill="#E5484D" stroke="${L}" stroke-width="${SW}" stroke-linejoin="round"/>
+    <path d="M52 86 c14 8 34 8 48 0 l2 8 c-16 9 -36 9 -52 0 z" fill="${f.scarf}" stroke="${L}" stroke-width="${SW}" stroke-linejoin="round"/>
+    <path d="M58 92 l-6 15 l10 -2 z" fill="${f.scarf}" stroke="${L}" stroke-width="${SW}" stroke-linejoin="round"/>
     <g class="bindle">
       <path d="M50 110 L124 76" stroke="#8A5A3B" stroke-width="4.5" stroke-linecap="round"/>
       ${f.draw()}
@@ -169,9 +169,13 @@ function svg(c, f = FRUITS[0]) {
     ${c.muzzle || ""}
     ${c.eyePatches || ""}
     ${c.nearEarFront ? `<g class="ears">${c.nearEarFront}</g>` : ""}
-    <ellipse cx="62" cy="62" rx="3" ry="3.6" fill="${L}"/>
+    ${c.eyePatches
+      ? `<ellipse cx="62" cy="62" rx="3.8" ry="4.4" fill="#FFFFFF"/><ellipse cx="80" cy="61.5" rx="3.4" ry="4" fill="#FFFFFF"/>
+    <ellipse cx="62.6" cy="62.6" rx="2.2" ry="2.7" fill="${L}"/><ellipse cx="80.5" cy="62" rx="2" ry="2.5" fill="${L}"/>
+    <circle cx="63.4" cy="61.4" r="0.9" fill="#FFFFFF"/><circle cx="81.2" cy="60.9" r="0.8" fill="#FFFFFF"/>`
+      : `<ellipse cx="62" cy="62" rx="3" ry="3.6" fill="${L}"/>
     <ellipse cx="80" cy="61.5" rx="2.6" ry="3.3" fill="${L}"/>
-    ${eyeW(62, 62)}${eyeW(80, 61.6, 0.9)}
+    ${eyeW(62, 62)}${eyeW(80, 61.6, 0.9)}`}
     ${cheeks}
     ${noseMouth}
     ${whiskers}
