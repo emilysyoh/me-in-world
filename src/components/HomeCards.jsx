@@ -2,7 +2,7 @@ import { DndContext, PointerSensor, TouchSensor, KeyboardSensor, closestCenter, 
 import { SortableContext, rectSortingStrategy, useSortable, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { cardTitleLines, cardDateRange } from "../lib/trip.js";
-import { usePhotoUrl } from "../lib/photos.js";
+import { usePhotoUrl, findPhotoMeta, coverImgStyle } from "../lib/photos.js";
 
 // 여행 카드 하나 (끌어서 순서 바꾸기 가능)
 function TripCard({ trip, userName, readOnly, showVisibility, onOpen, onDelete }) {
@@ -53,7 +53,14 @@ function TripCard({ trip, userName, readOnly, showVisibility, onOpen, onDelete }
       <div className="tripDates">{trip.startDate && trip.endDate ? cardDateRange(trip.startDate, trip.endDate) : "날짜 미정"}</div>
       {cover && (
         <div className="tripCover">
-          <img src={cover} alt="" draggable={false} />
+          <div className="tripCoverFrame">
+            <img
+              src={cover}
+              alt=""
+              draggable={false}
+              style={coverImgStyle(findPhotoMeta(trip, trip.coverPhoto), trip.coverCrop?.path === trip.coverPhoto ? trip.coverCrop : null)}
+            />
+          </div>
         </div>
       )}
     </div>

@@ -14,7 +14,7 @@ export function PhotoLightbox({ url, alt, onClose }) {
 }
 
 // 스팟 사진 칸: 사진이 있으면 미리보기 + (대표 사진 / 바꾸기 / 삭제), 없으면 아무것도 안 보임
-export default function StopPhoto({ stop, readOnly, isCover, busy, onPick, onRemove, onSetCover }) {
+export default function StopPhoto({ stop, readOnly, isCover, busy, onPick, onRemove, onSetCover, onAdjust }) {
   const url = usePhotoUrl(stop.photo?.path);
   const [open, setOpen] = useState(false);
   const fileRef = useRef(null);
@@ -31,6 +31,11 @@ export default function StopPhoto({ stop, readOnly, isCover, busy, onPick, onRem
           <button type="button" className={"photoAct" + (isCover ? " on" : "")} onClick={onSetCover}>
             {isCover ? "★ 대표 사진" : "☆ 대표 사진으로"}
           </button>
+          {isCover && onAdjust && (
+            <button type="button" className="photoAct" onClick={onAdjust}>
+              ✂ 위치 조정
+            </button>
+          )}
           <button type="button" className="photoAct" onClick={() => fileRef.current.click()}>
             바꾸기
           </button>

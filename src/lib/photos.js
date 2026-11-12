@@ -119,3 +119,51 @@ export function usePhotoUrl(path) {
   }, []);
   return path ? want(path) : null;
 }
+
+// ===== 대표 사진 자르기 (카드 액자 16:10) =====
+export const COVER_RATIO = 10 / 16; // 높이/너비
+
+// 여행 안에서 사진 경로로 사진 정보({path,w,h}) 찾기
+export function findPhotoMeta(trip, path) {
+  if (!path) return null;
+  for (const d of trip?.days || []) for (const s of d.stops || []) if (s.photo?.path === path) return s.photo;
+  return null;
+}
+
+// 보이는 영역의 가운데(cx, cy: 0~1)를 사진 안에서 움직일 수 있는 범위로 제한
+export function clampCrop(meta, crop) {
+  const zoom = Math.min(4, Math.max(1, crop?.zoom || 1));
+  const { dw, dh } = coverSize(meta, zoom);
+  const hx = 0.5 / dw; // 액자 너비의 절반 ÷ 사진 너비 (액자 너비 = 1 기준)
+  const hy = COVER_RATIO / 2 / dh;
+  const clamp = (v, h) => (h >= 0.5 ? 0.5 : Math.min(1 - h, Math.max(h, v)));
+  return { cx: clamp(crop?.cx ?? 0.5, hx), cy: clamp(crop?.cy ?? 0.5, hy), zoom };
+}
+
+// 액자 너비 = 1 로 놓았을 때 사진이 그려지는 크기
+function coverSize(meta, zoom) {
+  const iw = meta?.w || 16;
+  const ih = meta?.h || 10;
+  const s0 = Math.max(1 / iw, COVER_RATIO / ih); // 액자를 꽉 채우는 최소 배율
+  return { dw: iw * s0 * zoom, dh: ih * s0 * zoom };
+}
+
+// 액자 안 <img> 의 위치·크기(%) — 액자 크기가 달라도 같은 모양
+export function coverImgStyle(meta, crop) {
+  if (!meta?.w || !meta?.h) return { width: "100%", height: "100%", left: 0, top: 0, objectFit: "cover" };
+  const c = clampCrop(meta, crop);
+  const { dw, dh } = coverSize(meta, c.zoom);
+  return {
+    width: `${dw * 100}%`,
+    height: `${(dh / COVER_RATIO) * 100}%`,
+    left: `${(0.5 - c.cx * dw) * 100}%`,
+    top: `${((COVER_RATIO / 2 - c.cy * dh) / COVER_RATIO) * 100}%`,
+  };
+}
+
+// 화면에서 끈 거리(px)만큼 가운데 옮기기
+export function panCrop(meta, crop, dxPx, dyPx, frameWidthPx) {
+  const c = clampCrop(meta, crop);
+  const { dw, dh } = coverSize(meta, c.zoom);
+  return clampCrop(meta, { ...c, cx: c.cx - dxPx / (dw * frameWidthPx), cy: c.cy - dyPx / (dh * frameWidthPx) });
+}

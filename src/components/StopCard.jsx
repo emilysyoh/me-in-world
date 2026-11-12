@@ -163,6 +163,7 @@ export default function StopCard({ stop, index, status, readOnly = false, photo 
           onPick={photo.onPick}
           onRemove={photo.onRemove}
           onSetCover={photo.onSetCover}
+          onAdjust={photo.onAdjust}
         />
       )}
 

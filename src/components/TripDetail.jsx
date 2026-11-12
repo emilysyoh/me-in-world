@@ -3,7 +3,8 @@ import { titleForTrip, dateRangeLabel, newStop } from "../lib/trip.js";
 import { geocode } from "../lib/geocode.js";
 import StopCard from "./StopCard.jsx";
 import TripMap from "./TripMap.jsx";
-import { removePhotos } from "../lib/photos.js";
+import { removePhotos, findPhotoMeta } from "../lib/photos.js";
+import CoverCropModal from "./CoverCropModal.jsx";
 
 // 여행 상세: Day 탭 + 스팟 목록 + 지도
 // photoApi: 계정 모드일 때만 { upload(tripId, stopId, file) → {path,w,h} }
@@ -12,6 +13,7 @@ export default function TripDetail({ trip, userName, update, onEdit, readOnly = 
   const [geoStatus, setGeoStatus] = useState({}); // stopId -> "pending" | "fail" | "error"
   const attempted = useRef(new Set()); // 같은 검색어를 반복 요청하지 않게
   const [photoBusy, setPhotoBusy] = useState({}); // stopId -> true (올리는 중)
+  const [cropPath, setCropPath] = useState(null); // 위치 조정 중인 대표 사진
 
   const safeDayIdx = Math.min(dayIdx, trip.days.length - 1);
   const day = trip.days[safeDayIdx];
@@ -74,9 +76,11 @@ export default function TripDetail({ trip, userName, update, onEdit, readOnly = 
   }
 
   function setCover(path) {
+    const turningOn = trip.coverPhoto !== path;
     editTrip((t) => {
-      t.coverPhoto = t.coverPhoto === path ? null : path; // 한 번 더 누르면 대표 해제
+      t.coverPhoto = turningOn ? path : null; // 한 번 더 누르면 대표 해제
     });
+    if (turningOn) setCropPath(path); // 대표로 고르면 바로 위치 조정 창
   }
 
   // 좌표가 없는 스팟은 자동으로 위치 인식
@@ -173,6 +177,7 @@ export default function TripDetail({ trip, userName, update, onEdit, readOnly = 
                           onPick: (f) => pickPhoto(s.id, f),
                           onRemove: () => removeStopPhoto(s.id),
                           onSetCover: () => setCover(s.photo.path),
+                          onAdjust: () => setCropPath(s.photo.path),
                         }
                   }
                   onSave={(patch) => editStop(s.id, (stop) => Object.assign(stop, patch))}
@@ -215,6 +220,19 @@ export default function TripDetail({ trip, userName, update, onEdit, readOnly = 
           </div>
         </div>
       </div>
+      {cropPath && findPhotoMeta(trip, cropPath) && (
+        <CoverCropModal
+          meta={findPhotoMeta(trip, cropPath)}
+          crop={trip.coverCrop?.path === cropPath ? trip.coverCrop : null}
+          onClose={() => setCropPath(null)}
+          onSave={(crop) => {
+            editTrip((t) => {
+              t.coverCrop = crop;
+            });
+            setCropPath(null);
+          }}
+        />
+      )}
     </div>
   );
 }

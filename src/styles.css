@@ -453,7 +453,8 @@ button.miniDay{cursor:pointer;font-weight:800;}
 /* 홈 카드: 대표 사진 — 제목·날짜 아래 액자처럼 */
 .tripCard.withCover{display:flex !important;flex-direction:column;}
 .tripCover{margin-top:auto;padding-top:14px;width:100%;}
-.tripCover img{display:block;width:100%;box-sizing:border-box;aspect-ratio:16 / 10;object-fit:cover;border-radius:0;border:3px solid #fff;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.18);pointer-events:none;user-select:none;}
+.tripCoverFrame{position:relative;width:100%;aspect-ratio:16 / 10;overflow:hidden;border:3px solid #fff;box-sizing:border-box;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.18);}
+.tripCoverFrame img{position:absolute;display:block;max-width:none;pointer-events:none;user-select:none;}
 
 /* 스팟 사진 */
 .iconBtnPhoto{width:40px;height:40px;border-radius:10px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.7);cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;}
@@ -472,3 +473,11 @@ button.miniDay{cursor:pointer;font-weight:800;}
 .lightbox{position:fixed;inset:0;z-index:30000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;}
 .lightbox img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.4);}
 .lightboxClose{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:999px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:18px;cursor:pointer;}
+
+/* 대표 사진 위치 조정 */
+.cropModal{width:min(560px,100%);}
+.cropFrame{position:relative;width:100%;aspect-ratio:16 / 10;overflow:hidden;background:#111827;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:grab;touch-action:none;user-select:none;display:flex;align-items:center;justify-content:center;}
+.cropFrame:active{cursor:grabbing;}
+.cropFrame img{position:absolute;max-width:none;pointer-events:none;}
+.cropTools{display:flex;align-items:center;gap:10px;}
+.cropTools input[type=range]{flex:1;}
