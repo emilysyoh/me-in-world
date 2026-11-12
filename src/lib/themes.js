@@ -25,6 +25,11 @@ export function presetForTrip(trip) {
 // 예전 데이터에 빠진 색상 필드를 채운다 (원본을 직접 고친다)
 export function hydrateTripPalette(trip) {
   const p = presetForTrip(trip);
+  // 직접 고른 색은 글씨색을 지금 규칙으로 다시 계산 (예전에 어둡게 저장된 것 고치기)
+  if (trip.themeKey === "custom" && trip.color) {
+    trip.titleColor = p.titleColor;
+    trip.onAccent = p.onAccent;
+  }
   if (!trip.themeKey) trip.themeKey = p.key;
   if (!trip.color) trip.color = p.themeAccent;
   if (!trip.titleColor) trip.titleColor = p.titleColor;
@@ -93,15 +98,35 @@ function luminance([r, g, b]) {
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 }
 
+function contrast(a, b) {
+  const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+}
+
+// 배경색 위에서 잘 읽히는 같은 계열 글씨색
+// 기본은 진한 글씨, 배경이 어두워 진한 글씨가 안 읽히면 아예 밝은 글씨로 뒤집는다
+function titleFor(rgb) {
+  const [h, s] = rgbToHsl(...rgb);
+  const sat = s < 0.08 ? s : Math.min(0.75, Math.max(0.35, s)); // 회색은 회색 그대로
+  const at = (l) => hslToRgb(h, sat, l);
+  const useLight = contrast(at(1), rgb) > contrast(at(0.06), rgb); // 끝까지 밀었을 때 더 잘 보이는 쪽
+  // 대비가 모자라면 더 진하게 / 더 밝게 밀어준다
+  const steps = useLight ? [0.93, 0.96, 0.985, 1] : [0.27, 0.2, 0.13, 0.06];
+  let pick = at(steps[0]);
+  for (const l of steps) {
+    pick = at(l);
+    if (contrast(pick, rgb) >= 4.5) break;
+  }
+  return rgbToHex(...pick);
+}
+
 // 고른 색 하나로 카드 글씨색·입력칸 배경·버튼 글씨색을 자동으로 만든다
 export function deriveTheme(hex) {
   const accent = normalizeHex(hex) || "#BFE7FB";
   const rgb = hexToRgb(accent);
-  const [h, s] = rgbToHsl(...rgb);
-  const dark = luminance(rgb) < 0.18; // 진한 색을 고르면 글씨는 밝게
-  const title = rgbToHex(...hslToRgb(h, Math.min(0.75, Math.max(0.35, s)), dark ? 0.93 : 0.27)); // 같은 계열의 진한(또는 밝은) 색
+  const title = titleFor(rgb);
   const query = rgbToHex(...rgb.map((v) => v + (255 - v) * 0.86)); // 아주 연한 색
-  const onAccent = luminance(rgb) > 0.45 ? "#111827" : "#FFFFFF";
+  const onAccent = contrast([255, 255, 255], rgb) > contrast([17, 24, 39], rgb) ? "#FFFFFF" : "#111827";
   return { key: "custom", themeAccent: accent, titleColor: title, queryBg: query, onAccent };
 }
 
