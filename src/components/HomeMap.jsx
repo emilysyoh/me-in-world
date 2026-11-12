@@ -101,7 +101,7 @@ export default function HomeMap({ trips, userName, onOpen }) {
       latlngs.push(p);
       const [who, where] = cardTitleLines(t, userName);
       const html = `<div class="tripPin" style="--accent:${esc(t.color || "#e5e7eb")};--titleColor:${esc(t.titleColor || "#111827")}">
-        <b>${esc(where.replace(/^in /, ""))}</b><span>${esc(t.startDate ? t.startDate.slice(0, 7).replace("-", ".") : "")}</span></div>`;
+        <b>${esc(`${who} ${where}`)}</b><span>${esc(t.startDate ? t.startDate.slice(0, 7).replace("-", ".") : "")}</span></div>`;
       L.marker(p, { icon: L.divIcon({ html, className: "", iconSize: null, iconAnchor: [0, 0] }), title: `${who} ${where}` })
         .on("click", () => onOpen(t.id))
         .addTo(m.layer);
