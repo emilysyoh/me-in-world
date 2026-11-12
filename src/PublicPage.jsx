@@ -49,7 +49,11 @@ export default function PublicPage({ username }) {
             setTimeout(() => setShareMsg(""), 2000);
           }}
         >
-          {shareMsg || "🔗 링크 공유"}
+          {shareMsg || (
+            <>
+              🔗 <span className="lbl">링크 공유</span>
+            </>
+          )}
         </button>
       }
       trailingActions={

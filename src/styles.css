@@ -481,3 +481,28 @@ button.miniDay{cursor:pointer;font-weight:800;}
 .cropFrame img{position:absolute;max-width:none;pointer-events:none;}
 .cropTools{display:flex;align-items:center;gap:10px;}
 .cropTools input[type=range]{flex:1;}
+
+/* 휴대폰: 상단 메뉴 두 줄 (보기·링크는 아이콘만) */
+.actionsBreak{display:none;}
+@media (max-width:640px){
+  .topbar{flex-direction:column;align-items:stretch;}
+  #homeActions{gap:8px;justify-content:flex-end;}
+  .actionsBreak{display:block;flex-basis:100%;height:0;}
+  #homeActions .lbl{display:none;}
+  #homeActions .seg{height:44px;}
+  #homeActions .seg button{height:34px;padding:0 11px;font-size:16px;}
+  #homeActions .ioSeg button{font-size:13px;padding:0 12px;}
+  #homeActions .ioBtn{height:44px;padding:0 14px;font-size:13px;}
+  #homeActions #addTripBtn{width:44px;height:44px;}
+  #homeActions .saveState{font-size:11px;}
+}
+@media (max-width:640px){
+  #homeActions{gap:6px;}
+  #homeActions .seg{gap:2px;padding:3px;}
+  #homeActions .seg button{padding:0 9px;}
+  .tripCard .tripDates{font-size:11.5px !important;white-space:nowrap;}
+}
+@media (max-width:360px){
+  .tripCard{padding:14px 10px !important;}
+  .tripCard .tripDates{font-size:10.5px !important;}
+}

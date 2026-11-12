@@ -268,7 +268,11 @@ export default function CloudApp({ session, profile }) {
       }
       shareAction={
         <button className="ioBtn" title={`내 공개 페이지: ${publicUrl(profile.username)}`} onClick={sharePublicLink}>
-          {shareMsg || "🔗 내 링크 공유"}
+          {shareMsg || (
+            <>
+              🔗 <span className="lbl">내 링크 공유</span>
+            </>
+          )}
         </button>
       }
       trailingActions={

@@ -150,17 +150,18 @@ export default function Workspace({ initial, onChange, readOnly = false, cloud =
               </button>
             )}
             <div className="seg" id="viewSeg">
-              <button className={state.viewMode !== "calendar" && state.viewMode !== "map" ? "active" : ""} onClick={() => update((st) => (st.viewMode = "cards"))}>
-                🗂️ 카드
+              <button className={state.viewMode !== "calendar" && state.viewMode !== "map" ? "active" : ""} onClick={() => update((st) => (st.viewMode = "cards"))} aria-label="카드 보기" title="카드">
+                🗂️ <span className="lbl">카드</span>
               </button>
-              <button className={state.viewMode === "calendar" ? "active" : ""} onClick={() => update((st) => (st.viewMode = "calendar"))}>
-                📅 캘린더
+              <button className={state.viewMode === "calendar" ? "active" : ""} onClick={() => update((st) => (st.viewMode = "calendar"))} aria-label="캘린더 보기" title="캘린더">
+                📅 <span className="lbl">캘린더</span>
               </button>
-              <button className={state.viewMode === "map" ? "active" : ""} onClick={() => update((st) => (st.viewMode = "map"))}>
-                🗺️ 지도
+              <button className={state.viewMode === "map" ? "active" : ""} onClick={() => update((st) => (st.viewMode = "map"))} aria-label="지도 보기" title="지도">
+                🗺️ <span className="lbl">지도</span>
               </button>
             </div>
             {shareAction}
+            <span className="actionsBreak" aria-hidden="true" />
             {!readOnly && (
               <>
                 <div className="seg ioSeg" role="group" aria-label="백업">
