@@ -506,3 +506,8 @@ button.miniDay{cursor:pointer;font-weight:800;}
   .tripCard{padding:14px 10px !important;}
   .tripCard .tripDates{font-size:10.5px !important;}
 }
+
+/* 로그인 상태 유지 */
+.rememberRow { display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; user-select: none; }
+.rememberRow input { width: 16px; height: 16px; margin: 0; accent-color: #111827; }
+.rememberRow .hint { margin: 0; font-size: 12px; }

@@ -3,11 +3,61 @@ import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_URL, SUPABASE_KEY } from "../config.js";
 import { normalizeState } from "./storage.js";
 
+// ===== 로그인 기억하기 =====
+// "로그인 상태 유지" 켜짐(기본) → localStorage: 브라우저를 껐다 켜도 유지
+// 꺼짐 → sessionStorage: 창(탭)을 닫으면 로그아웃 (공용 PC용)
+const REMEMBER_KEY = "miw_remember";
+const NOTE_KEY = "miw_signout_note";
+function safe(fn, fallback = null) {
+  try {
+    return fn();
+  } catch {
+    return fallback;
+  }
+}
+export function getRemember() {
+  return safe(() => localStorage.getItem(REMEMBER_KEY) !== "0", true);
+}
+export function setRemember(on) {
+  safe(() => localStorage.setItem(REMEMBER_KEY, on ? "1" : "0"));
+}
+const authStorage = {
+  getItem: (k) => safe(() => localStorage.getItem(k)) ?? safe(() => sessionStorage.getItem(k)),
+  setItem: (k, v) => {
+    const keep = getRemember();
+    safe(() => (keep ? localStorage : sessionStorage).setItem(k, v));
+    safe(() => (keep ? sessionStorage : localStorage).removeItem(k));
+  },
+  removeItem: (k) => {
+    safe(() => localStorage.removeItem(k));
+    safe(() => sessionStorage.removeItem(k));
+  },
+};
+
+// 브라우저가 공간이 부족할 때 이 사이트 데이터를 함부로 지우지 않게 요청
+export function askPersistentStorage() {
+  safe(() => navigator.storage?.persist?.()?.catch(() => {}));
+}
+
+// 직접 누르지 않았는데 로그아웃된 경우 기록해 두고 로그인 화면에서 알려준다
+let manualSignOut = false;
+export function noteUnexpectedSignOut() {
+  if (manualSignOut) return;
+  safe(() => localStorage.setItem(NOTE_KEY, String(Date.now())));
+}
+export function takeSignOutNote() {
+  const v = safe(() => localStorage.getItem(NOTE_KEY));
+  safe(() => localStorage.removeItem(NOTE_KEY));
+  return v ? new Date(Number(v)) : null;
+}
+
 // 테스트용 가짜 클라이언트를 끼울 수 있게 해둔다
 export const supabase =
   (typeof window !== "undefined" && window.__MOCK_SUPABASE__) ||
   (SUPABASE_URL && SUPABASE_KEY
-    ? createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: "implicit", persistSession: true, detectSessionInUrl: true } })
+    ? createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: { flowType: "implicit", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: authStorage },
+      })
     : null);
 
 export const cloudEnabled = !!supabase;
@@ -67,6 +117,8 @@ export async function setPassword(password) {
 }
 
 export async function signOut() {
+  manualSignOut = true;
+  safe(() => localStorage.removeItem(NOTE_KEY));
   await supabase.auth.signOut();
 }
 

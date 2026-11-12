@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { signInWithPassword, signUpWithPassword, sendPasswordReset } from "../lib/cloud.js";
+import { signInWithPassword, signUpWithPassword, sendPasswordReset, getRemember, setRemember, takeSignOutNote } from "../lib/cloud.js";
 
 const EMAIL_RE = /^\S+@\S+\.\S+$/;
 
@@ -12,10 +12,13 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [sent, setSent] = useState(""); // 보낸 메일 종류 안내 문구
+  const [remember, setRememberState] = useState(getRemember);
+  const [note] = useState(takeSignOutNote); // 직접 누르지 않았는데 로그아웃됐던 시각
 
   const em = email.trim();
 
   async function run(fn) {
+    setRemember(remember);
     setBusy(true);
     setErr("");
     try {
@@ -96,6 +99,16 @@ export default function Login() {
             />
             {tab === "signup" && (
               <input type="password" autoComplete="new-password" placeholder="비밀번호 확인" value={pw2} onChange={(e) => setPw2(e.target.value)} />
+            )}
+            <label className="rememberRow">
+              <input type="checkbox" checked={remember} onChange={(e) => setRememberState(e.target.checked)} />
+              로그인 상태 유지
+              {!remember && <span className="hint">(창을 닫으면 로그아웃돼요)</span>}
+            </label>
+            {note && !err && (
+              <div className="hint" style={{ margin: 0 }}>
+                {note.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })}에 로그인이 풀렸어요. 다시 로그인해 주세요.
+              </div>
             )}
             {err && <div className="authErr">{err}</div>}
             <button className="btn primary" disabled={busy}>

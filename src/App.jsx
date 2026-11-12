@@ -6,7 +6,7 @@ import Login from "./components/Login.jsx";
 import ProfileSetup from "./components/ProfileSetup.jsx";
 import SetPasswordModal from "./components/SetPasswordModal.jsx";
 import { loadState, saveState } from "./lib/storage.js";
-import { cloudEnabled, getSession, onAuthChange, getMyProfile, signOut } from "./lib/cloud.js";
+import { cloudEnabled, getSession, onAuthChange, getMyProfile, signOut, noteUnexpectedSignOut, askPersistentStorage } from "./lib/cloud.js";
 
 // 주소의 # 뒤를 읽는다: #/u/아이디 → 공개 페이지, 그 외 → 내 여행
 function readRoute() {
@@ -41,9 +41,14 @@ function SignedInGate() {
   const [recovery, setRecovery] = useState(false); // 비밀번호 재설정 메일 링크로 들어옴
 
   useEffect(() => {
-    getSession().then((s) => setSession(s || null));
+    getSession().then((s) => {
+      setSession(s || null);
+      if (s) askPersistentStorage();
+    });
     return onAuthChange((s, event) => {
       if (event === "PASSWORD_RECOVERY") setRecovery(true);
+      if (event === "SIGNED_IN") askPersistentStorage();
+      if (event === "SIGNED_OUT") noteUnexpectedSignOut();
       // 토큰 새로고침 때마다 화면을 다시 그리지 않도록, 사용자가 바뀔 때만 갱신
       setSession((prev) => (prev && s && prev.user.id === s.user.id ? prev : s || null));
     });
