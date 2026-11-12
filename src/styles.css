@@ -453,7 +453,7 @@ button.miniDay{cursor:pointer;font-weight:800;}
 /* 홈 카드: 대표 사진 — 제목·날짜 아래 액자처럼 */
 .tripCard.withCover{display:flex !important;flex-direction:column;}
 .tripCover{margin-top:auto;padding-top:14px;width:100%;}
-.tripCover img{display:block;width:100%;aspect-ratio:16 / 10;object-fit:cover;border-radius:14px;background:rgba(255,255,255,.4);box-shadow:0 2px 8px rgba(0,0,0,.12);pointer-events:none;user-select:none;}
+.tripCover img{display:block;width:100%;box-sizing:border-box;aspect-ratio:16 / 10;object-fit:cover;border-radius:0;border:5px solid #fff;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.18);pointer-events:none;user-select:none;}
 
 /* 스팟 사진 */
 .iconBtnPhoto{width:40px;height:40px;border-radius:10px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.7);cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;}
