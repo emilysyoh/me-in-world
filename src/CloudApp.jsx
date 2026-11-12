@@ -54,7 +54,7 @@ export default function CloudApp({ session, profile }) {
   const [shareMsg, setShareMsg] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
-  const [character, setCharacter] = useState(profile.character || "rabbit");
+  const [pick, setPick] = useState({ character: profile.character || "rabbit", bag: profile.bag || "strawberry" });
   const [charOpen, setCharOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const menuRef = useRef(null);
@@ -221,7 +221,8 @@ export default function CloudApp({ session, profile }) {
   return (
     <Workspace
       key={version}
-      character={character}
+      character={pick.character}
+      bag={pick.bag}
       initial={initial}
       onChange={onChange}
       cloud
@@ -293,21 +294,24 @@ export default function CloudApp({ session, profile }) {
                 </div>
                 <div className="modalBody">
                   <CharacterPicker
-                    value={character}
-                    onChange={async (id) => {
-                      const prev = character;
-                      setCharacter(id);
+                    value={pick}
+                    onChange={async (next) => {
+                      const prev = pick;
+                      setPick(next);
                       try {
-                        await updateCharacter(uid, id);
-                        profile.character = id;
-                        setCharOpen(false);
-                        flashNotice("캐릭터를 바꿨어요");
+                        await updateCharacter(uid, next);
+                        Object.assign(profile, next);
                       } catch (e) {
-                        setCharacter(prev);
+                        setPick(prev);
                         alert("저장하지 못했어요. Supabase에 캐릭터 칸(002_character.sql)이 추가됐는지 확인해 주세요.");
                       }
                     }}
                   />
+                </div>
+                <div className="modalFoot">
+                  <button type="button" className="btn primary" onClick={() => (setCharOpen(false), flashNotice("캐릭터를 저장했어요"))}>
+                    완료
+                  </button>
                 </div>
               </div>
             </div>

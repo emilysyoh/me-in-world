@@ -36,6 +36,7 @@ export default function PublicPage({ username }) {
       key={username}
       readOnly
       character={page.profile.character}
+      bag={page.profile.bag}
       initial={{ userName: page.profile.display_name, viewMode: "cards", calendarYear: new Date().getFullYear(), trips: page.trips }}
       extraActions={
         <>

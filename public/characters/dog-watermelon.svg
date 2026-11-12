@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 170" width="160" height="170" role="img" aria-label="수박 보따리를 메고 여행 떠나는 강아지">
+  <style>
+    .walk { animation: bob .6s ease-in-out infinite; }
+    .legL { animation: stepL .6s ease-in-out infinite; transform-origin: 68px 124px; }
+    .legR { animation: stepR .6s ease-in-out infinite; transform-origin: 88px 124px; }
+    .bindle { animation: swing .6s ease-in-out infinite; transform-origin: 54px 108px; }
+    .ears { animation: flop .6s ease-in-out infinite; transform-origin: 74px 44px; }
+    .shadow { animation: shadow .6s ease-in-out infinite; transform-origin: 80px 158px; }
+    .armR { animation: arm .6s ease-in-out infinite; transform-origin: 96px 96px; }
+    @keyframes arm { 0%,100% { transform: rotate(8deg) } 50% { transform: rotate(-10deg) } }
+    @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
+    @keyframes stepL { 0%,100% { transform: rotate(18deg) } 50% { transform: rotate(-14deg) } }
+    @keyframes stepR { 0%,100% { transform: rotate(-14deg) } 50% { transform: rotate(18deg) } }
+    @keyframes swing { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(5deg) } }
+    @keyframes flop { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(2deg) } }
+    @keyframes shadow { 0%,100% { transform: scaleX(1); opacity: .18 } 50% { transform: scaleX(.86); opacity: .12 } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <ellipse class="shadow" cx="80" cy="158" rx="34" ry="6" fill="#2B2622" opacity=".18"/>
+  <g stroke="#2B2622" stroke-width="3" stroke-linejoin="round" fill="#F3E1C7">
+    <path class="legR" d="M82 120 h12 v20 a6 6 0 0 1 -6 6 h-1 a6 6 0 0 1 -6 -6 z"/>
+    <path class="legL" d="M62 120 h12 v20 a6 6 0 0 1 -6 6 h-1 a6 6 0 0 1 -6 -6 z"/>
+  </g>
+  <g class="walk">
+    <g class="ears" stroke="#2B2622" stroke-width="3" stroke-linejoin="round"><path d="M100 44 c12 -1 19 19 14 31 c-6 4 -12 -7 -15 -19 z" fill="#B07A4F"/></g>
+    
+    <path d="M48 104 c0 -18 14 -28 30 -28 s30 10 30 28 c0 14 -10 22 -30 22 s-30 -8 -30 -22 z" fill="#F3E1C7" stroke="#2B2622" stroke-width="3" stroke-linejoin="round"/>
+    
+    <circle class="armR" cx="101" cy="105" r="5.5" fill="#F3E1C7" stroke="#2B2622" stroke-width="3"/>
+    <path d="M52 86 c14 8 34 8 48 0 l2 8 c-16 9 -36 9 -52 0 z" fill="#E5484D" stroke="#2B2622" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M58 92 l-6 15 l10 -2 z" fill="#E5484D" stroke="#2B2622" stroke-width="3" stroke-linejoin="round"/>
+    <g class="bindle">
+      <path d="M50 110 L124 76" stroke="#8A5A3B" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="128" cy="98" r="18" fill="#6BBE5A" stroke="#2B2622" stroke-width="3"/>
+      <path d="M128 81 c-6 6 -6 28 0 34 M119 84 c-6 6 -6 22 -1 28 M137 84 c6 6 6 22 1 28" stroke="#2F7D32" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M128 80 c0 -4 2 -6 5 -6" stroke="#2B2622" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </g>
+    <circle cx="54" cy="108" r="5.5" fill="#F3E1C7" stroke="#2B2622" stroke-width="3"/>
+    
+    <path d="M48 66 c0 -16 13 -28 30 -28 c17 0 30 11 30 26 c0 15 -13 26 -31 26 c-16 0 -29 -9 -29 -24 z" fill="#F3E1C7" stroke="#2B2622" stroke-width="3" stroke-linejoin="round"/>
+    
+    
+    <ellipse cx="84" cy="58" rx="8" ry="7" fill="#E2C49F" stroke="none"/>
+    <ellipse cx="68" cy="72" rx="10" ry="7" fill="#FFF6EA" stroke="none"/>
+    
+    <g class="ears"><path d="M50 46 c-12 2 -15 24 -9 33 c7 3 11 -9 13 -22 z" fill="#B07A4F" stroke="#2B2622" stroke-width="3" stroke-linejoin="round"/></g>
+    <ellipse cx="62" cy="62" rx="3" ry="3.6" fill="#2B2622"/>
+    <ellipse cx="80" cy="61.5" rx="2.6" ry="3.3" fill="#2B2622"/>
+    <circle cx="63" cy="60.6" r="1" fill="#FFFFFF"/><circle cx="81" cy="60.2" r="0.9" fill="#FFFFFF"/>
+    <ellipse cx="55" cy="71" rx="4.6" ry="3" fill="#F8B4C4" opacity=".9"/><ellipse cx="88" cy="70.5" rx="4" ry="2.8" fill="#F8B4C4" opacity=".9"/>
+    <ellipse cx="68" cy="68" rx="4" ry="3" fill="#2B2622"/><path d="M68 71 v3 m0 0 c-2 3 -5 3 -6 1 m6 -1 c2 3 5 3 6 1" stroke="#2B2622" stroke-width="2" fill="none" stroke-linecap="round"/>
+    
+  </g>
+</svg>

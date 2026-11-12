@@ -6,6 +6,8 @@
     .bindle { animation: swing .6s ease-in-out infinite; transform-origin: 54px 108px; }
     .ears { animation: flop .6s ease-in-out infinite; transform-origin: 74px 44px; }
     .shadow { animation: shadow .6s ease-in-out infinite; transform-origin: 80px 158px; }
+    .armR { animation: arm .6s ease-in-out infinite; transform-origin: 96px 96px; }
+    @keyframes arm { 0%,100% { transform: rotate(8deg) } 50% { transform: rotate(-10deg) } }
     @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
     @keyframes stepL { 0%,100% { transform: rotate(18deg) } 50% { transform: rotate(-14deg) } }
     @keyframes stepR { 0%,100% { transform: rotate(-14deg) } 50% { transform: rotate(18deg) } }
@@ -20,19 +22,17 @@
     <path class="legL" d="M62 120 h12 v20 a6 6 0 0 1 -6 6 h-1 a6 6 0 0 1 -6 -6 z"/>
   </g>
   <g class="walk">
-    <g class="ears" stroke="#2B2622" stroke-width="3" stroke-linejoin="round"><path d="M98 46 c10 2 14 20 8 30 c-6 2 -10 -10 -12 -22 z" fill="#B07A4F"/></g>
+    <g class="ears" stroke="#2B2622" stroke-width="3" stroke-linejoin="round"><path d="M100 44 c12 -1 19 19 14 31 c-6 4 -12 -7 -15 -19 z" fill="#B07A4F"/></g>
+    
     <path d="M48 104 c0 -18 14 -28 30 -28 s30 10 30 28 c0 14 -10 22 -30 22 s-30 -8 -30 -22 z" fill="#F3E1C7" stroke="#2B2622" stroke-width="3" stroke-linejoin="round"/>
     
+    <circle class="armR" cx="101" cy="105" r="5.5" fill="#F3E1C7" stroke="#2B2622" stroke-width="3"/>
     <path d="M52 86 c14 8 34 8 48 0 l2 8 c-16 9 -36 9 -52 0 z" fill="#E5484D" stroke="#2B2622" stroke-width="3" stroke-linejoin="round"/>
     <path d="M58 92 l-6 15 l10 -2 z" fill="#E5484D" stroke="#2B2622" stroke-width="3" stroke-linejoin="round"/>
     <g class="bindle">
       <path d="M50 110 L124 76" stroke="#8A5A3B" stroke-width="4.5" stroke-linecap="round"/>
       <path d="M112 80 c6 -7 26 -7 32 0 c6 10 -4 28 -16 34 c-12 -6 -22 -24 -16 -34 z" fill="#E5484D" stroke="#2B2622" stroke-width="3" stroke-linejoin="round"/>
-      <g fill="#FFE08A">
-        <ellipse cx="120" cy="88" rx="1.4" ry="2.2" transform="rotate(-15 120 88)"/><ellipse cx="129" cy="86" rx="1.4" ry="2.2"/>
-        <ellipse cx="138" cy="88" rx="1.4" ry="2.2" transform="rotate(15 138 88)"/><ellipse cx="124" cy="96" rx="1.4" ry="2.2" transform="rotate(-10 124 96)"/>
-        <ellipse cx="134" cy="96" rx="1.4" ry="2.2" transform="rotate(10 134 96)"/><ellipse cx="129" cy="104" rx="1.4" ry="2.2"/>
-      </g>
+      <g fill="#FFE08A"><ellipse cx="120" cy="88" rx="1.4" ry="2.2" transform="rotate(-15 120 88)"/><ellipse cx="129" cy="86" rx="1.4" ry="2.2"/><ellipse cx="138" cy="88" rx="1.4" ry="2.2" transform="rotate(15 138 88)"/><ellipse cx="124" cy="96" rx="1.4" ry="2.2" transform="rotate(-10 124 96)"/><ellipse cx="134" cy="96" rx="1.4" ry="2.2" transform="rotate(10 134 96)"/><ellipse cx="129" cy="104" rx="1.4" ry="2.2"/></g>
       <path d="M128 80 l-10 -2 l6 -4 l-2 -7 l6 4 l6 -4 l-1 7 l7 3 l-10 3 z" fill="#5DB86A" stroke="#2B2622" stroke-width="2.5" stroke-linejoin="round"/>
     </g>
     <circle cx="54" cy="108" r="5.5" fill="#F3E1C7" stroke="#2B2622" stroke-width="3"/>

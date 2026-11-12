@@ -77,12 +77,13 @@ export async function getMyProfile(uid) {
   return data;
 }
 
-export async function createProfile(uid, username, displayName, character) {
-  const row = { id: uid, username, display_name: displayName, character };
+export async function createProfile(uid, username, displayName, character, bag) {
+  const row = { id: uid, username, display_name: displayName, character, bag };
   let { data, error } = await supabase.from("profiles").insert(row).select().single();
   // DB에 캐릭터 칸이 아직 없으면(002_character.sql 실행 전) 캐릭터 없이 저장
-  if (error && /character/i.test(error.message || "") && error.code !== "23505") {
+  if (error && /character|bag/i.test(error.message || "") && error.code !== "23505") {
     delete row.character;
+    delete row.bag;
     ({ data, error } = await supabase.from("profiles").insert(row).select().single());
   }
   if (error) {
@@ -92,8 +93,9 @@ export async function createProfile(uid, username, displayName, character) {
   return data;
 }
 
-export async function updateCharacter(uid, character) {
-  const { error } = await supabase.from("profiles").update({ character }).eq("id", uid);
+// patch: { character, bag }
+export async function updateCharacter(uid, patch) {
+  const { error } = await supabase.from("profiles").update(patch).eq("id", uid);
   if (error) throw error;
 }
 

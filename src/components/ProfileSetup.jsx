@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { createProfile, signOut, USERNAME_RE } from "../lib/cloud.js";
-import { DEFAULT_CHARACTER, characterSrc } from "../lib/characters.js";
+import { DEFAULT_CHARACTER, DEFAULT_BAG, characterSrc } from "../lib/characters.js";
 import CharacterPicker from "./CharacterPicker.jsx";
 
 // 처음 로그인한 사람: 이름 + 공개 주소용 아이디 정하기
 export default function ProfileSetup({ session, onDone }) {
   const [displayName, setDisplayName] = useState("");
   const [username, setUsername] = useState("");
-  const [character, setCharacter] = useState(DEFAULT_CHARACTER);
+  const [pick, setPick] = useState({ character: DEFAULT_CHARACTER, bag: DEFAULT_BAG });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
@@ -21,7 +21,7 @@ export default function ProfileSetup({ session, onDone }) {
     setBusy(true);
     setErr("");
     try {
-      onDone(await createProfile(session.user.id, handle, displayName.trim(), character));
+      onDone(await createProfile(session.user.id, handle, displayName.trim(), pick.character, pick.bag));
     } catch (e2) {
       setErr(e2.message || "저장하지 못했어요.");
     } finally {
@@ -34,7 +34,7 @@ export default function ProfileSetup({ session, onDone }) {
       <form className="authCard" onSubmit={submit}>
         <div className="authBrand">
           <span>{displayName.trim() || "{name}"}-in-World</span>
-          <img src={characterSrc(character)} alt="" />
+          <img src={characterSrc(pick.character, pick.bag)} alt="" />
         </div>
         <div className="field">
           <label>이름 (타이틀과 여행 제목에 쓰여요)</label>
@@ -42,7 +42,7 @@ export default function ProfileSetup({ session, onDone }) {
         </div>
         <div className="field">
           <label>함께 여행할 캐릭터</label>
-          <CharacterPicker value={character} onChange={setCharacter} />
+          <CharacterPicker value={pick} onChange={setPick} />
         </div>
         <div className="field">
           <label>아이디 (공개 페이지 주소)</label>

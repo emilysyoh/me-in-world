@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="104 66 48 54" width="48" height="54" role="img" aria-label="포도"><g fill="#8E6CC9" stroke="#2B2622" stroke-width="2.5">
+        <circle cx="128" cy="111" r="6"/><circle cx="121" cy="103" r="6"/><circle cx="135" cy="103" r="6"/>
+        <circle cx="116" cy="94" r="6"/><circle cx="128" cy="95" r="6"/><circle cx="140" cy="94" r="6"/>
+        <circle cx="122" cy="86" r="6"/><circle cx="134" cy="86" r="6"/></g>
+      <g fill="#FFFFFF" opacity=".45"><circle cx="126" cy="93" r="1.6"/><circle cx="133" cy="101" r="1.6"/><circle cx="120" cy="84" r="1.6"/></g>
+      <path d="M128 80 c5 -7 13 -8 17 -5 c-3 6 -11 8 -17 5 z" fill="#5DB86A" stroke="#2B2622" stroke-width="2.5" stroke-linejoin="round"/></svg>
