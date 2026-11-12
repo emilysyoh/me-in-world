@@ -160,12 +160,14 @@ export default function Workspace({ initial, onChange, readOnly = false, cloud =
             {shareAction}
             {!readOnly && (
               <>
-                <button className="ioBtn" title="모든 여행을 파일로 저장" onClick={() => downloadBackup(state)}>
-                  백업
-                </button>
-                <button className="ioBtn" title="백업 파일에서 여행 불러오기" onClick={() => fileRef.current.click()}>
-                  가져오기
-                </button>
+                <div className="seg ioSeg" role="group" aria-label="백업">
+                  <button type="button" title="모든 여행을 파일로 저장" onClick={() => downloadBackup(state)}>
+                    백업
+                  </button>
+                  <button type="button" title="백업 파일에서 여행 불러오기" onClick={() => fileRef.current.click()}>
+                    가져오기
+                  </button>
+                </div>
                 <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onImportFile} />
               </>
             )}
