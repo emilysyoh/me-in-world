@@ -137,13 +137,21 @@ export async function fetchMyTrips(uid) {
 // createdAt: 처음 저장하는 여행만 넘긴다 (목록 순서 유지용)
 export async function upsertTrips(uid, trips, createdAtById = {}) {
   if (!trips.length) return;
-  const rows = trips.map((t) => {
+  // 한 번에 보내는 줄들은 칸 구성이 같아야 해서, 처음 저장하는 여행(만든 시각 포함)과 나머지를 나눠 보낸다
+  const fresh = [];
+  const others = [];
+  for (const t of trips) {
     const row = tripToRow(uid, t);
-    if (createdAtById[t.id]) row.created_at = createdAtById[t.id];
-    return row;
-  });
-  const { error } = await supabase.from("trips").upsert(rows, { onConflict: "owner_id,id" });
-  if (error) throw error;
+    if (createdAtById[t.id]) {
+      row.created_at = createdAtById[t.id];
+      fresh.push(row);
+    } else others.push(row);
+  }
+  for (const rows of [fresh, others]) {
+    if (!rows.length) continue;
+    const { error } = await supabase.from("trips").upsert(rows, { onConflict: "owner_id,id" });
+    if (error) throw error;
+  }
 }
 
 export async function deleteTrips(uid, ids) {
