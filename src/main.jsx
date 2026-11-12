@@ -10,3 +10,8 @@ createRoot(document.getElementById("root")).render(
     <App />
   </React.StrictMode>
 );
+
+// 휴대폰 홈 화면 앱(PWA)용 도우미 등록 (배포된 사이트에서만)
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+}
