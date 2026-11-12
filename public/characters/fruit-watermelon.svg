@@ -1,4 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="104 66 48 54" width="48" height="54" role="img" aria-label="수박"><circle cx="128" cy="98" r="18" fill="#6BBE5A" stroke="#2B2622" stroke-width="3"/>
       <path d="M128 81 c-6 6 -6 28 0 34 M119 84 c-6 6 -6 22 -1 28 M137 84 c6 6 6 22 1 28" stroke="#2F7D32" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M133 86 q3 3.5 0 7 q-3 3.5 0 7 q3 3.5 0 7 q-3 3.5 0 6" stroke="#2F7D32" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M133 82 q3 3.3 0 6.6 q-3 3.3 0 6.6 q3 3.3 0 6.6 q-3 3.3 0 6.6 q3 3.3 0 6.6" stroke="#2F7D32" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M128 80 c0 -4 2 -6 5 -6" stroke="#2B2622" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
