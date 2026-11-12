@@ -240,12 +240,12 @@ html, body, input, button, textarea, select {
   gap:10px;
 }
 #brandLogo{
-  height:72px;
+  height:101px;
   width:auto;
   display:block;
 }
 @media (max-width:640px){
-  #brandLogo{ height:51px; }
+  #brandLogo{ height:71px; }
 }
 
 
@@ -511,3 +511,9 @@ button.miniDay{cursor:pointer;font-weight:800;}
 .rememberRow { display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; user-select: none; }
 .rememberRow input { width: 16px; height: 16px; margin: 0; accent-color: #111827; }
 .rememberRow .hint { margin: 0; font-size: 12px; }
+
+/* 여행 날짜: 시작 ~ 종료 */
+.dateRange { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.dateRange input[type="date"] { width: 160px; max-width: calc(50% - 14px); flex: 0 1 auto; }
+.dateRange .dateTilde { font-weight: 700; color: var(--muted); }
+.dateRange.off .dateTilde { opacity: 0.4; }

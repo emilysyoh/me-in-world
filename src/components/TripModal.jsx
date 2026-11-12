@@ -92,8 +92,9 @@ export default function TripModal({ trip, cloud = false, onClose, onSave, onDele
               <input type="checkbox" checked={tbd} onChange={(e) => setTbd(e.target.checked)} />
               <span style={{ fontWeight: 700, color: "var(--muted)" }}>미정</span>
             </div>
-            <div className="row2">
+            <div className={"dateRange" + (tbd ? " off" : "")}>
               <input type="date" disabled={tbd} value={tbd ? "" : startDate} onChange={(e) => setStartDate(e.target.value)} />
+              <span className="dateTilde">~</span>
               <input type="date" disabled={tbd} value={tbd ? "" : endDate} onChange={(e) => setEndDate(e.target.value)} />
             </div>
           </div>
