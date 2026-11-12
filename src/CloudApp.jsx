@@ -43,12 +43,22 @@ function createdAtFor(trips, ids) {
   return out;
 }
 
+// "11월 12일 14시 03분 21초에 저장됨"
+function savedTip(save, at) {
+  if (save === "saving") return "저장하는 중이에요";
+  if (save === "error") return "저장하지 못했어요 · 눌러서 다시 시도";
+  if (!at) return "아직 저장한 내용이 없어요";
+  const p = (n) => String(n).padStart(2, "0");
+  return `${at.getMonth() + 1}월 ${at.getDate()}일 ${p(at.getHours())}시 ${p(at.getMinutes())}분 ${p(at.getSeconds())}초에 저장됨`;
+}
+
 // 로그인한 사람의 여행 화면: 바뀐 여행만 골라 Supabase에 저장한다
 export default function CloudApp({ session, profile }) {
   const uid = session.user.id;
   const [trips, setTrips] = useState(null); // null = 불러오는 중
   const [loadErr, setLoadErr] = useState("");
   const [save, setSave] = useState("saved"); // saving | saved | error
+  const [lastSaved, setLastSaved] = useState(null); // 마지막으로 저장된 시각
   const [version, setVersion] = useState(0); // 데이터를 통째로 바꿀 때 화면 새로 만들기
   const [pendingLocal, setPendingLocal] = useState([]);
   const [shareMsg, setShareMsg] = useState("");
@@ -77,7 +87,8 @@ export default function CloudApp({ session, profile }) {
   async function load() {
     setLoadErr("");
     try {
-      const list = await fetchMyTrips(uid);
+      const { trips: list, lastSaved: ls } = await fetchMyTrips(uid);
+      setLastSaved(ls);
       known.current = new Set(list.map((t) => t.id));
       latest.current = list;
       setTrips(list);
@@ -121,6 +132,7 @@ export default function CloudApp({ session, profile }) {
       fresh.forEach((id) => known.current.add(id));
       await deleteTrips(uid, delIds);
       delIds.forEach((id) => known.current.delete(id));
+      setLastSaved(new Date());
       setSave(pendingUp.current.size || pendingDel.current.size ? "saving" : "saved");
     } catch (e) {
       upIds.forEach((id) => pendingUp.current.add(id)); // 다음에 다시 시도
@@ -242,14 +254,23 @@ export default function CloudApp({ session, profile }) {
           </div>
         )
       }
-      extraActions={
+      leadingActions={
+        <span
+          className={"saveState" + (save === "error" ? " err" : "")}
+          data-tip={savedTip(save, lastSaved)}
+          tabIndex={0}
+          onClick={() => save === "error" && flush()}
+        >
+          {saveLabel}
+        </span>
+      }
+      shareAction={
+        <button className="ioBtn" title={`내 공개 페이지: ${publicUrl(profile.username)}`} onClick={sharePublicLink}>
+          {shareMsg || "🔗 내 링크 공유"}
+        </button>
+      }
+      trailingActions={
         <>
-          <span className={"saveState" + (save === "error" ? " err" : "")} onClick={() => save === "error" && flush()}>
-            {saveLabel}
-          </span>
-          <button className="ioBtn" title={`내 공개 페이지: ${publicUrl(profile.username)}`} onClick={sharePublicLink}>
-            {shareMsg || "🔗 내 링크 공유"}
-          </button>
           <div className="menuWrap" ref={menuRef}>
             <button className="ioBtn" onClick={() => setMenuOpen((o) => !o)}>
               계정 ▾

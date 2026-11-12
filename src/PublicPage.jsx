@@ -38,24 +38,24 @@ export default function PublicPage({ username }) {
       character={page.profile.character}
       bag={page.profile.bag}
       initial={{ userName: page.profile.display_name, viewMode: "cards", calendarYear: new Date().getFullYear(), calendarMonth: new Date().getMonth(), trips: page.trips }}
-      extraActions={
-        <>
-          <button
-            className="ioBtn"
-            onClick={async () => {
-              const url = publicUrl(page.profile.username);
-              const r = await shareLink(url, `${page.profile.display_name}-in-World`);
-              if (r === "failed") window.prompt("아래 주소를 복사해서 공유하세요", url);
-              setShareMsg(r === "copied" ? "복사됨!" : "");
-              setTimeout(() => setShareMsg(""), 2000);
-            }}
-          >
-            {shareMsg || "🔗 링크 공유"}
-          </button>
-          <a className="ioBtn" href="#/" style={{ textDecoration: "none" }}>
-            나도 만들기
-          </a>
-        </>
+      shareAction={
+        <button
+          className="ioBtn"
+          onClick={async () => {
+            const url = publicUrl(page.profile.username);
+            const r = await shareLink(url, `${page.profile.display_name}-in-World`);
+            if (r === "failed") window.prompt("아래 주소를 복사해서 공유하세요", url);
+            setShareMsg(r === "copied" ? "복사됨!" : "");
+            setTimeout(() => setShareMsg(""), 2000);
+          }}
+        >
+          {shareMsg || "🔗 링크 공유"}
+        </button>
+      }
+      trailingActions={
+        <a className="ioBtn" href="#/" style={{ textDecoration: "none" }}>
+          나도 만들기
+        </a>
       }
       banner={
         <div className="banner" style={{ fontWeight: 500 }}>

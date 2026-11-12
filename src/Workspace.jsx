@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { downloadBackup, parseBackup, mergeImported } from "./lib/storage.js";
 import { applyTheme } from "./lib/themes.js";
-import { characterSrc } from "./lib/characters.js";
+import { characterSrc, bagLightColor } from "./lib/characters.js";
 import { uid, resizeDays, defaultDays } from "./lib/trip.js";
 import HomeCards from "./components/HomeCards.jsx";
 import CalendarView from "./components/CalendarView.jsx";
@@ -16,9 +16,10 @@ import TripModal from "./components/TripModal.jsx";
  * - onChange(prev, next): 바뀔 때마다 호출 (저장은 바깥에서 결정: 브라우저 or Supabase)
  * - readOnly: 남의 공개 페이지처럼 보기만 할 때
  * - cloud: 계정 모드면 공개/비공개 선택을 보여준다
- * - extraActions: 홈 오른쪽 위에 추가로 넣을 버튼들
+ * - leadingActions / shareAction / trailingActions: 홈 오른쪽 위 버튼들
+ *   순서: [leading(저장됨)] [+] [카드·캘린더·지도] [share] [백업·가져오기] [trailing(계정)]
  */
-export default function Workspace({ initial, onChange, readOnly = false, cloud = false, extraActions = null, banner = null, character, bag }) {
+export default function Workspace({ initial, onChange, readOnly = false, cloud = false, leadingActions = null, shareAction = null, trailingActions = null, banner = null, character, bag }) {
   const [state, setState] = useState(initial);
   const stateRef = useRef(initial);
   const [currentTripId, setCurrentTripId] = useState(null);
@@ -31,6 +32,7 @@ export default function Workspace({ initial, onChange, readOnly = false, cloud =
     const prev = stateRef.current;
     const next = structuredClone(prev);
     mutator(next);
+    next.trips.forEach((t, i) => (t.sortIndex = i)); // 홈 카드 순서 저장용
     stateRef.current = next;
     setState(next);
     onChange && onChange(prev, next);
@@ -131,7 +133,31 @@ export default function Workspace({ initial, onChange, readOnly = false, cloud =
 
         {!currentTrip ? (
           <div className="actions" id="homeActions">
-            {extraActions}
+            {leadingActions}
+            {!readOnly && (
+              <button
+                className="btn"
+                id="addTripBtn"
+                title="새 여행"
+                aria-label="새 여행"
+                style={{ "--plusBg": bagLightColor(bag) }}
+                onClick={() => setTripModal({ mode: "create" })}
+              >
+                ＋
+              </button>
+            )}
+            <div className="seg" id="viewSeg">
+              <button className={state.viewMode !== "calendar" && state.viewMode !== "map" ? "active" : ""} onClick={() => update((st) => (st.viewMode = "cards"))}>
+                🗂️ 카드
+              </button>
+              <button className={state.viewMode === "calendar" ? "active" : ""} onClick={() => update((st) => (st.viewMode = "calendar"))}>
+                📅 캘린더
+              </button>
+              <button className={state.viewMode === "map" ? "active" : ""} onClick={() => update((st) => (st.viewMode = "map"))}>
+                🗺️ 지도
+              </button>
+            </div>
+            {shareAction}
             {!readOnly && (
               <>
                 <button className="ioBtn" title="모든 여행을 파일로 저장" onClick={() => downloadBackup(state)}>
@@ -143,22 +169,7 @@ export default function Workspace({ initial, onChange, readOnly = false, cloud =
                 <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onImportFile} />
               </>
             )}
-            <div className="seg" id="viewSeg">
-              <button className={state.viewMode !== "calendar" && state.viewMode !== "map" ? "active" : ""} onClick={() => update((st) => (st.viewMode = "cards"))}>
-                카드
-              </button>
-              <button className={state.viewMode === "calendar" ? "active" : ""} onClick={() => update((st) => (st.viewMode = "calendar"))}>
-                캘린더
-              </button>
-              <button className={state.viewMode === "map" ? "active" : ""} onClick={() => update((st) => (st.viewMode = "map"))}>
-                지도
-              </button>
-            </div>
-            {!readOnly && (
-              <button className="btn primary" id="addTripBtn" onClick={() => setTripModal({ mode: "create" })}>
-                ＋
-              </button>
-            )}
+            {trailingActions}
           </div>
         ) : (
           <div className="actions" id="detailActions">
@@ -197,6 +208,15 @@ export default function Workspace({ initial, onChange, readOnly = false, cloud =
             onOpen={setCurrentTripId}
             onDelete={deleteTrip}
             onAdd={() => setTripModal({ mode: "create" })}
+            onReorder={(fromId, toId) =>
+              update((st) => {
+                const from = st.trips.findIndex((t) => t.id === fromId);
+                const to = st.trips.findIndex((t) => t.id === toId);
+                if (from < 0 || to < 0) return;
+                const [moved] = st.trips.splice(from, 1);
+                st.trips.splice(to, 0, moved);
+              })
+            }
           />
         ))}
 

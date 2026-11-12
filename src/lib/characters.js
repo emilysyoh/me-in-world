@@ -12,12 +12,12 @@ export const CHARACTERS = [
 ];
 
 export const FRUITS = [
-  { id: "strawberry", name: "딸기" },
-  { id: "peach", name: "복숭아" },
-  { id: "tangerine", name: "귤" },
-  { id: "lemon", name: "레몬" },
-  { id: "watermelon", name: "수박" },
-  { id: "grape", name: "포도" },
+  { id: "strawberry", name: "딸기", color: "#E5484D" },
+  { id: "peach", name: "복숭아", color: "#FF9E8F" },
+  { id: "tangerine", name: "귤", color: "#FF9A2E" },
+  { id: "lemon", name: "레몬", color: "#F5C518" },
+  { id: "watermelon", name: "수박", color: "#4FAE5B" },
+  { id: "grape", name: "포도", color: "#8E6CC9" },
 ];
 
 export const DEFAULT_CHARACTER = "rabbit";
@@ -31,4 +31,13 @@ export function characterSrc(id, bag) {
 
 export function fruitSrc(bag) {
   return `/characters/fruit-${bag}.svg`;
+}
+
+// 고른 과일 색을 하얗게 섞은 연한 색 (버튼 배경용)
+export function bagLightColor(bag, amount = 0.72) {
+  const f = FRUITS.find((x) => x.id === bag) || FRUITS[0];
+  const n = parseInt(f.color.slice(1), 16);
+  const mix = (v) => Math.round(v + (255 - v) * amount);
+  const r = mix((n >> 16) & 255), g = mix((n >> 8) & 255), b = mix(n & 255);
+  return `rgb(${r}, ${g}, ${b})`;
 }

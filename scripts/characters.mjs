@@ -96,6 +96,7 @@ export const FRUITS = [
     id: "watermelon", scarf: "#4FAE5B", name: "수박",
     draw: () => `<circle cx="128" cy="98" r="18" fill="#6BBE5A" stroke="${L}" stroke-width="${SW}"/>
       <path d="M128 81 c-6 6 -6 28 0 34 M119 84 c-6 6 -6 22 -1 28 M137 84 c6 6 6 22 1 28" stroke="#2F7D32" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M133 86 q3 3.5 0 7 q-3 3.5 0 7 q3 3.5 0 7 q-3 3.5 0 6" stroke="#2F7D32" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M128 80 c0 -4 2 -6 5 -6" stroke="${L}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
   },
   {

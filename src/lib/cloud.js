@@ -119,11 +119,19 @@ function tripToRow(uid, trip) {
 export async function fetchMyTrips(uid) {
   const { data, error } = await supabase
     .from("trips")
-    .select("id, visibility, data, created_at")
+    .select("id, visibility, data, created_at, updated_at")
     .eq("owner_id", uid)
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return normalizeState({ trips: data.map(rowToTrip) }).trips;
+  // 가장 마지막으로 저장된 시각 (저장됨 표시용)
+  const times = data.map((r) => Date.parse(r.updated_at || r.created_at)).filter((x) => !isNaN(x));
+  const lastSaved = times.length ? new Date(Math.max(...times)) : null;
+  const trips = normalizeState({ trips: data.map(rowToTrip) }).trips;
+  // 카드 순서: 직접 옮긴 순서(sortIndex)가 있으면 그 순서, 없으면 최근에 만든 순
+  if (trips.some((t) => typeof t.sortIndex === "number")) {
+    trips.sort((a, b) => (a.sortIndex ?? -1) - (b.sortIndex ?? -1));
+  }
+  return { trips, lastSaved };
 }
 
 // createdAt: 처음 저장하는 여행만 넘긴다 (목록 순서 유지용)
@@ -160,5 +168,7 @@ export async function fetchPublicPage(username) {
     .eq("visibility", "public")
     .order("created_at", { ascending: false });
   if (e2) throw e2;
-  return { profile, trips: normalizeState({ trips: data.map(rowToTrip) }).trips };
+  const trips = normalizeState({ trips: data.map(rowToTrip) }).trips;
+  if (trips.some((t) => typeof t.sortIndex === "number")) trips.sort((a, b) => (a.sortIndex ?? -1) - (b.sortIndex ?? -1));
+  return { profile, trips };
 }

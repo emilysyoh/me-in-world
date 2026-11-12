@@ -215,11 +215,11 @@ html, body, input, button, textarea, select {
   color: var(--ink) !important;
 }
 #addTripBtn{
-  background: rgba(229,231,235,.85) !important;
-  border-color: rgba(0,0,0,.12) !important;
-  color: rgba(17,24,39,.85) !important;
+  background: var(--plusBg, rgba(229,231,235,.85)) !important;
+  border-color: transparent !important;
+  color: rgba(17,24,39,.9) !important;
 }
-#addTripBtn:hover{ background: rgba(209,213,219,.95) !important; }
+#addTripBtn:hover{ background: var(--plusBg, rgba(209,213,219,.95)) !important; filter: brightness(.95); }
 
 /* Trip edit modal: delete button as full-width row under theme select */
 #tripOverlay .modalDeleteRow{
@@ -429,3 +429,13 @@ button.miniDay{cursor:pointer;font-weight:800;}
 .miniTripName{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .miniTripDate{font-size:11px;color:var(--muted);font-weight:600;}
 .miniTrip i{box-shadow:inset 0 0 0 1px rgba(17,24,39,.18);}
+
+/* 저장됨: 마우스를 올리면 저장 시각 */
+.saveState{position:relative;cursor:default;padding:6px 2px;}
+.saveState[data-tip]:hover::after,.saveState[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#111827;color:#fff;font-size:12px;font-weight:600;padding:7px 10px;border-radius:9px;white-space:nowrap;z-index:60;box-shadow:0 6px 16px rgba(0,0,0,.18);}
+#addTripBtn{font-size:18px;color:#111827;}
+#addTripBtn:hover{filter:brightness(.96);}
+
+/* 카드 끌어서 순서 바꾸기 */
+.tripCard.draggable{touch-action:manipulation;}
+.tripCard.dragging{z-index:20;box-shadow:0 18px 40px rgba(17,24,39,.22) !important;opacity:.95;cursor:grabbing;}
