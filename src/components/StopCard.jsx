@@ -10,7 +10,7 @@ function joinTime(hh, mm) {
 }
 
 // 스팟 카드 하나: 이모지 · 시간 · 이름 · 검색어(Query) · 인식 상태
-export default function StopCard({ stop, index, status, onSave, onApply, onDelete, onDragStart, onDrop }) {
+export default function StopCard({ stop, index, status, readOnly = false, onSave, onApply, onDelete, onDragStart, onDrop }) {
   const [hh, setHh] = useState((stop.time || "").split(":")[0] || "");
   const [mm, setMm] = useState((stop.time || "").split(":")[1] || "");
   const [name, setName] = useState(stop.name || "");
@@ -49,6 +49,23 @@ export default function StopCard({ stop, index, status, onSave, onApply, onDelet
         </>
       );
     }
+  }
+
+  // 보기 전용 (남의 공개 페이지)
+  if (readOnly) {
+    return (
+      <div className="stop" style={{ cursor: "default" }}>
+        <div className="spotHeader" style={{ gridTemplateColumns: "34px 52px 1fr" }}>
+          <span className="emojiBtn">{stop.emoji || "📍"}</span>
+          <div className="timeWrap" style={{ fontSize: 12, color: "rgba(17,24,39,.75)" }}>{stop.time || ""}</div>
+          <div className="spotNameWrap">
+            <div className="spotNum">{index + 1}.</div>
+            <b style={{ fontSize: 12 }}>{stop.name || "Spot"}</b>
+          </div>
+        </div>
+        {stop.query && <div className="hint" style={{ marginTop: 8, fontWeight: 500 }}>{stop.query}</div>}
+      </div>
+    );
   }
 
   return (

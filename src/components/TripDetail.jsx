@@ -5,7 +5,7 @@ import StopCard from "./StopCard.jsx";
 import TripMap from "./TripMap.jsx";
 
 // 여행 상세: Day 탭 + 스팟 목록 + 지도
-export default function TripDetail({ trip, userName, update, onEdit }) {
+export default function TripDetail({ trip, userName, update, onEdit, readOnly = false, showVisibility = false }) {
   const [dayIdx, setDayIdx] = useState(0);
   const [geoStatus, setGeoStatus] = useState({}); // stopId -> "pending" | "fail" | "error"
   const attempted = useRef(new Set()); // 같은 검색어를 반복 요청하지 않게
@@ -25,6 +25,7 @@ export default function TripDetail({ trip, userName, update, onEdit }) {
 
   // 좌표가 없는 스팟은 자동으로 위치 인식
   useEffect(() => {
+    if (readOnly) return; // 남의 페이지에서는 저장하지 않는다
     for (const s of day.stops) {
       if (!s.query || (s.lat && s.lng)) continue;
       const key = `${s.id}|${s.query}`;
@@ -48,7 +49,7 @@ export default function TripDetail({ trip, userName, update, onEdit }) {
         .catch(() => setGeoStatus((g) => ({ ...g, [s.id]: "error" })));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [day, trip.isDomestic]);
+  }, [day, trip.isDomestic, readOnly]);
 
   function addStop() {
     update((st) => {
@@ -74,12 +75,17 @@ export default function TripDetail({ trip, userName, update, onEdit }) {
         <div className="detailTop">
           <div>
             <h2>{titleForTrip(trip, userName)}</h2>
-            <div className="meta">{dateRangeLabel(trip)}</div>
+            <div className="meta">
+              {dateRangeLabel(trip)}
+              {showVisibility && (trip.visibility === "public" ? " · 🌐 공개" : " · 🔒 비공개")}
+            </div>
           </div>
           <div className="tripHeaderRight">
-            <button id="detailGearBtn" type="button" aria-label="편집" onClick={onEdit}>
-              ⚙️
-            </button>
+            {!readOnly && (
+              <button id="detailGearBtn" type="button" aria-label="편집" onClick={onEdit}>
+                ⚙️
+              </button>
+            )}
             <div className="themeDot" style={{ background: trip.color || "#ddd" }} />
           </div>
         </div>
@@ -101,6 +107,7 @@ export default function TripDetail({ trip, userName, update, onEdit }) {
                   stop={s}
                   index={i}
                   status={geoStatus[s.id]}
+                  readOnly={readOnly}
                   onSave={(patch) => editStop(s.id, (stop) => Object.assign(stop, patch))}
                   onApply={(patch) => {
                     // 다시 인식: 좌표를 지우면 위 자동 인식이 다시 돈다
@@ -120,14 +127,17 @@ export default function TripDetail({ trip, userName, update, onEdit }) {
                 />
               ))}
             </div>
-            <button className="btn" style={{ width: "100%", marginTop: 8 }} onClick={addStop}>
-              스팟 추가
-            </button>
-            <div className="hint">
+            {!readOnly && (
+              <button className="btn" style={{ width: "100%", marginTop: 8 }} onClick={addStop}>
+                스팟 추가
+              </button>
+            )}
+            {!readOnly && <div className="hint">
               • Query 수정 후 <b>Enter</b> 치면 해당 스팟만 다시 인식한다.
               <br />• 저장은 자동이다. (홈의 <b>백업</b>으로 파일 보관 가능)
               <br />• 스팟 카드는 <b>드래그</b>해서 순서를 바꿀 수 있다.
-            </div>
+            </div>}
+            {readOnly && !day.stops.length && <div className="hint">이 날은 아직 스팟이 없어요.</div>}
           </div>
           <div className="right">
             <TripMap isDomestic={!!trip.isDomestic} stops={day.stops} />

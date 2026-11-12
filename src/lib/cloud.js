@@ -1,0 +1,163 @@
+// Supabase 연결: 로그인, 프로필, 여행 저장/불러오기
+import { createClient } from "@supabase/supabase-js";
+import { SUPABASE_URL, SUPABASE_KEY } from "../config.js";
+import { normalizeState } from "./storage.js";
+
+// 테스트용 가짜 클라이언트를 끼울 수 있게 해둔다
+export const supabase =
+  (typeof window !== "undefined" && window.__MOCK_SUPABASE__) ||
+  (SUPABASE_URL && SUPABASE_KEY
+    ? createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: "implicit", persistSession: true, detectSessionInUrl: true } })
+    : null);
+
+export const cloudEnabled = !!supabase;
+
+export const USERNAME_RE = /^[a-z0-9_-]{3,20}$/;
+
+// ===== 로그인 =====
+export async function getSession() {
+  const { data } = await supabase.auth.getSession();
+  return data.session;
+}
+
+// cb(session, event) — event 가 "PASSWORD_RECOVERY" 면 비밀번호 재설정 링크로 들어온 것
+export function onAuthChange(cb) {
+  const { data } = supabase.auth.onAuthStateChange((event, session) => cb(session, event));
+  return () => data.subscription.unsubscribe();
+}
+
+// Supabase 영어 오류 → 한국어 안내
+export function koAuthError(e) {
+  const m = (e && e.message) || "";
+  if (/invalid login credentials/i.test(m)) return "이메일 또는 비밀번호가 맞지 않아요.";
+  if (/email not confirmed/i.test(m)) return "이메일 인증이 아직 안 됐어요. 가입할 때 받은 메일의 링크를 먼저 눌러 주세요.";
+  if (/already registered|already been registered/i.test(m)) return "이미 가입된 이메일이에요. 로그인하거나 '비밀번호를 잊었어요'를 눌러 주세요.";
+  if (/password should be|at least/i.test(m)) return "비밀번호는 8자 이상으로 해 주세요.";
+  if (/rate|limit|too many/i.test(m)) return "요청이 너무 잦아요. 잠시 뒤에 다시 시도해 주세요.";
+  if (/same.*password|different from the old/i.test(m)) return "이전과 다른 비밀번호를 입력해 주세요.";
+  return m || "문제가 생겼어요. 다시 시도해 주세요.";
+}
+
+const redirectTo = () => window.location.origin + window.location.pathname;
+
+export async function signInWithPassword(email, password) {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) throw new Error(koAuthError(error));
+}
+
+// 반환값: true = 바로 로그인됨, false = 인증 메일 확인 필요
+export async function signUpWithPassword(email, password) {
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo() } });
+  if (error) throw new Error(koAuthError(error));
+  // 이미 가입된 이메일이면 Supabase가 빈 identities 를 돌려준다
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    throw new Error(koAuthError({ message: "already registered" }));
+  }
+  return !!data.session;
+}
+
+export async function sendPasswordReset(email) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: redirectTo() });
+  if (error) throw new Error(koAuthError(error));
+}
+
+export async function setPassword(password) {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw new Error(koAuthError(error));
+}
+
+export async function sendLoginLink(email) {
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: redirectTo() },
+  });
+  if (error) throw new Error(koAuthError(error));
+}
+
+export async function signOut() {
+  await supabase.auth.signOut();
+}
+
+// ===== 프로필 =====
+export async function getMyProfile(uid) {
+  const { data, error } = await supabase.from("profiles").select("*").eq("id", uid).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function createProfile(uid, username, displayName) {
+  const { data, error } = await supabase
+    .from("profiles")
+    .insert({ id: uid, username, display_name: displayName })
+    .select()
+    .single();
+  if (error) {
+    if (error.code === "23505") throw new Error("이미 누가 쓰고 있는 아이디예요.");
+    throw error;
+  }
+  return data;
+}
+
+export async function updateDisplayName(uid, displayName) {
+  const { error } = await supabase.from("profiles").update({ display_name: displayName }).eq("id", uid);
+  if (error) throw error;
+}
+
+// ===== 여행 =====
+// DB 한 줄 ↔ 앱의 여행 객체
+function rowToTrip(row) {
+  return { ...row.data, id: row.id, visibility: row.visibility };
+}
+
+function tripToRow(uid, trip) {
+  const { id, visibility, ...data } = trip;
+  delete data._sample;
+  return { owner_id: uid, id, visibility: visibility === "public" ? "public" : "private", data };
+}
+
+export async function fetchMyTrips(uid) {
+  const { data, error } = await supabase
+    .from("trips")
+    .select("id, visibility, data, created_at")
+    .eq("owner_id", uid)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return normalizeState({ trips: data.map(rowToTrip) }).trips;
+}
+
+// createdAt: 처음 저장하는 여행만 넘긴다 (목록 순서 유지용)
+export async function upsertTrips(uid, trips, createdAtById = {}) {
+  if (!trips.length) return;
+  const rows = trips.map((t) => {
+    const row = tripToRow(uid, t);
+    if (createdAtById[t.id]) row.created_at = createdAtById[t.id];
+    return row;
+  });
+  const { error } = await supabase.from("trips").upsert(rows, { onConflict: "owner_id,id" });
+  if (error) throw error;
+}
+
+export async function deleteTrips(uid, ids) {
+  if (!ids.length) return;
+  const { error } = await supabase.from("trips").delete().eq("owner_id", uid).in("id", ids);
+  if (error) throw error;
+}
+
+// ===== 공개 페이지 =====
+export async function fetchPublicPage(username) {
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .select("id, username, display_name")
+    .eq("username", username)
+    .maybeSingle();
+  if (error) throw error;
+  if (!profile) return null;
+  const { data, error: e2 } = await supabase
+    .from("trips")
+    .select("id, visibility, data, created_at")
+    .eq("owner_id", profile.id)
+    .eq("visibility", "public")
+    .order("created_at", { ascending: false });
+  if (e2) throw e2;
+  return { profile, trips: normalizeState({ trips: data.map(rowToTrip) }).trips };
+}

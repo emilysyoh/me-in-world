@@ -1,195 +1,94 @@
-import { useEffect, useRef, useState } from "react";
-import { loadState, saveState, downloadBackup, parseBackup, mergeImported } from "./lib/storage.js";
-import { applyPreset } from "./lib/themes.js";
-import { uid, resizeDays, defaultDays } from "./lib/trip.js";
-import HomeCards from "./components/HomeCards.jsx";
-import CalendarView from "./components/CalendarView.jsx";
-import TripDetail from "./components/TripDetail.jsx";
-import NameModal from "./components/NameModal.jsx";
-import TripModal from "./components/TripModal.jsx";
+import { useEffect, useState } from "react";
+import Workspace from "./Workspace.jsx";
+import CloudApp from "./CloudApp.jsx";
+import PublicPage from "./PublicPage.jsx";
+import Login from "./components/Login.jsx";
+import ProfileSetup from "./components/ProfileSetup.jsx";
+import SetPasswordModal from "./components/SetPasswordModal.jsx";
+import { loadState, saveState } from "./lib/storage.js";
+import { cloudEnabled, getSession, onAuthChange, getMyProfile, signOut } from "./lib/cloud.js";
+
+// 주소의 # 뒤를 읽는다: #/u/아이디 → 공개 페이지, 그 외 → 내 여행
+function readRoute() {
+  const m = window.location.hash.match(/^#\/u\/([a-z0-9_-]+)/i);
+  return m ? { page: "public", username: m[1].toLowerCase() } : { page: "home" };
+}
 
 export default function App() {
-  const [state, setState] = useState(loadState);
-  const [currentTripId, setCurrentTripId] = useState(null);
-  const [tripModal, setTripModal] = useState(null); // null | {mode:"create"} | {mode:"edit", tripId}
-  const [toast, setToast] = useState("");
-  const fileRef = useRef(null);
-
-  // 상태를 바꾸는 유일한 통로: 복사본을 고친 뒤 저장한다
-  function update(mutator) {
-    setState((prev) => {
-      const next = structuredClone(prev);
-      mutator(next);
-      saveState(next);
-      return next;
-    });
-  }
-
-  function showToast(msg) {
-    setToast(msg);
-    setTimeout(() => setToast(""), 2600);
-  }
-
-  const name = state.userName || "{name}";
-  const currentTrip = state.trips.find((t) => t.id === currentTripId) || null;
-
-  // 탭 제목, 화면 모드(홈/상세), 상세 화면 테마색
+  const [route, setRoute] = useState(readRoute);
   useEffect(() => {
-    document.title = `${name}-in-World`;
-  }, [name]);
+    const on = () => setRoute(readRoute());
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+
+  if (route.page === "public") {
+    if (!cloudEnabled) return <div className="authWrap hint">공개 페이지는 계정 기능이 켜진 뒤에 볼 수 있어요.</div>;
+    return <PublicPage username={route.username} />;
+  }
+
+  // Supabase 설정 전: 이 브라우저에만 저장하는 예전 방식
+  if (!cloudEnabled) return <Workspace initial={loadState()} onChange={(_prev, next) => saveState(next)} />;
+
+  return <SignedInGate />;
+}
+
+// 로그인 → 프로필 → 내 여행
+function SignedInGate() {
+  const [session, setSession] = useState(undefined); // undefined = 확인 중
+  const [profile, setProfile] = useState(undefined);
+  const [err, setErr] = useState("");
+  const [recovery, setRecovery] = useState(false); // 비밀번호 재설정 메일 링크로 들어옴
+
   useEffect(() => {
-    const body = document.body;
-    body.classList.toggle("home-mode", !currentTrip);
-    body.classList.toggle("detail-mode", !!currentTrip);
-    if (currentTrip) document.documentElement.style.setProperty("--detailAccent", currentTrip.color || "#e5e7eb");
-    else document.documentElement.style.removeProperty("--detailAccent");
-  }, [currentTrip]);
-
-  // 여행 저장 (추가/편집)
-  function saveTrip(form) {
-    update((st) => {
-      if (form.id) {
-        const t = st.trips.find((x) => x.id === form.id);
-        if (!t) return;
-        Object.assign(t, {
-          where: form.where,
-          isDomestic: form.isDomestic,
-          withMode: form.withMode,
-          withWhom: form.withWhom,
-          startDate: form.startDate,
-          endDate: form.endDate,
-        });
-        applyPreset(t, form.themeKey);
-        resizeDays(t);
-      } else {
-        const t = {
-          id: uid(),
-          where: form.where,
-          startDate: form.startDate,
-          endDate: form.endDate,
-          withMode: form.withMode,
-          withWhom: form.withWhom,
-          isDomestic: form.isDomestic,
-          visibility: "private",
-          days: [],
-        };
-        applyPreset(t, form.themeKey);
-        if (t.startDate && t.endDate) resizeDays(t);
-        else t.days = defaultDays(3);
-        st.trips.unshift(t);
-      }
+    getSession().then((s) => setSession(s || null));
+    return onAuthChange((s, event) => {
+      if (event === "PASSWORD_RECOVERY") setRecovery(true);
+      // 토큰 새로고침 때마다 화면을 다시 그리지 않도록, 사용자가 바뀔 때만 갱신
+      setSession((prev) => (prev && s && prev.user.id === s.user.id ? prev : s || null));
     });
-    setTripModal(null);
-  }
+  }, []);
 
-  function deleteTrip(id) {
-    if (!confirm("이 여행 프로젝트를 삭제할까?")) return;
-    update((st) => {
-      st.trips = st.trips.filter((t) => t.id !== id);
-    });
-    if (currentTripId === id) setCurrentTripId(null);
-    setTripModal(null);
-  }
-
-  async function onImportFile(e) {
-    const file = e.target.files && e.target.files[0];
-    e.target.value = "";
-    if (!file) return;
-    try {
-      const imported = parseBackup(await file.text());
-      if (!confirm(`여행 ${imported.trips.length}개를 가져올까요?\n(같은 여행은 파일 내용으로 바뀌고, 나머지는 그대로 유지돼요)`)) return;
-      update((st) => {
-        const merged = mergeImported(st, imported);
-        delete merged._count;
-        Object.assign(st, merged);
-      });
-      showToast(`여행 ${imported.trips.length}개를 가져왔어요`);
-    } catch (err) {
-      alert("가져오기 실패: " + (err.message || "파일을 읽을 수 없어요"));
+  const userId = session?.user?.id;
+  useEffect(() => {
+    if (!userId) {
+      setProfile(undefined);
+      return;
     }
-  }
+    setErr("");
+    getMyProfile(userId)
+      .then((p) => setProfile(p || null))
+      .catch((e) => setErr(e.message || "프로필을 불러오지 못했어요."));
+  }, [userId]);
 
-  return (
-    <div className="app">
-      <div className="topbar">
-        <div className="brandWrap">
-          <div className="brand" id="brand">
-            <span id="brandText">{name}-in-World</span>
-            <img id="brandLogo" src="/logo.gif" alt="" />
-          </div>
+  if (session === undefined) return <div className="authWrap hint">불러오는 중...</div>;
+  if (!session) return <Login />;
+  if (err)
+    return (
+      <div className="authWrap">
+        <div className="authCard">
+          <div className="authErr">{err}</div>
+          <button className="btn" onClick={signOut}>
+            로그아웃
+          </button>
         </div>
-
-        {!currentTrip ? (
-          <div className="actions" id="homeActions">
-            <button className="ioBtn" title="모든 여행을 파일로 저장" onClick={() => downloadBackup(state)}>
-              백업
-            </button>
-            <button className="ioBtn" title="백업 파일에서 여행 불러오기" onClick={() => fileRef.current.click()}>
-              가져오기
-            </button>
-            <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onImportFile} />
-            <div className="seg" id="viewSeg">
-              <button className={state.viewMode !== "calendar" ? "active" : ""} onClick={() => update((st) => (st.viewMode = "cards"))}>
-                카드
-              </button>
-              <button className={state.viewMode === "calendar" ? "active" : ""} onClick={() => update((st) => (st.viewMode = "calendar"))}>
-                캘린더
-              </button>
-            </div>
-            <button className="btn primary" id="addTripBtn" onClick={() => setTripModal({ mode: "create" })}>
-              ＋
-            </button>
-          </div>
-        ) : (
-          <div className="actions" id="detailActions">
-            <button className="btn ghost small" onClick={() => setCurrentTripId(null)}>
-              ← 홈
-            </button>
-          </div>
-        )}
       </div>
-
-      {!currentTrip &&
-        (state.viewMode === "calendar" ? (
-          <CalendarView
-            trips={state.trips}
-            userName={state.userName || "Me"}
-            year={state.calendarYear}
-            onYear={(y) => update((st) => (st.calendarYear = y))}
-            onOpen={setCurrentTripId}
-          />
-        ) : (
-          <HomeCards
-            trips={state.trips}
-            userName={state.userName}
-            onOpen={setCurrentTripId}
-            onDelete={deleteTrip}
-            onAdd={() => setTripModal({ mode: "create" })}
-          />
-        ))}
-
-      {currentTrip && (
-        <TripDetail
-          key={currentTrip.id}
-          trip={currentTrip}
-          userName={state.userName || "Me"}
-          update={update}
-          onEdit={() => setTripModal({ mode: "edit", tripId: currentTrip.id })}
-        />
-      )}
-
-      {!state.userName && <NameModal onSave={(v) => update((st) => (st.userName = v))} />}
-
-      {tripModal && (
-        <TripModal
-          trip={tripModal.mode === "edit" ? state.trips.find((t) => t.id === tripModal.tripId) : null}
-          onClose={() => setTripModal(null)}
-          onSave={saveTrip}
-          onDelete={deleteTrip}
-        />
-      )}
-
-      {toast && <div className="toast">{toast}</div>}
-    </div>
+    );
+  if (profile === undefined) return <div className="authWrap hint">불러오는 중...</div>;
+  const recoveryModal = recovery && (
+    <SetPasswordModal title="새 비밀번호 설정" onClose={() => setRecovery(false)} onDone={() => setRecovery(false)} />
+  );
+  if (!profile)
+    return (
+      <>
+        <ProfileSetup session={session} onDone={setProfile} />
+        {recoveryModal}
+      </>
+    );
+  return (
+    <>
+      <CloudApp key={userId} session={session} profile={profile} />
+      {recoveryModal}
+    </>
   );
 }

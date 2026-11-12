@@ -2,7 +2,7 @@ import { useState } from "react";
 import { THEME_PRESETS } from "../lib/themes.js";
 
 // 여행 추가 / 편집 모달
-export default function TripModal({ trip, onClose, onSave, onDelete }) {
+export default function TripModal({ trip, cloud = false, onClose, onSave, onDelete }) {
   const editing = !!trip;
   const [where, setWhere] = useState(trip?.where || "");
   const [isDomestic, setIsDomestic] = useState(trip ? !!trip.isDomestic : false);
@@ -12,6 +12,7 @@ export default function TripModal({ trip, onClose, onSave, onDelete }) {
   const [startDate, setStartDate] = useState(trip?.startDate || "");
   const [endDate, setEndDate] = useState(trip?.endDate || "");
   const [themeKey, setThemeKey] = useState(trip?.themeKey || "Sky");
+  const [visibility, setVisibility] = useState(trip?.visibility === "public" ? "public" : "private");
 
   function save() {
     let s = null;
@@ -30,6 +31,7 @@ export default function TripModal({ trip, onClose, onSave, onDelete }) {
       startDate: s,
       endDate: e,
       themeKey,
+      visibility,
     });
   }
 
@@ -104,6 +106,23 @@ export default function TripModal({ trip, onClose, onSave, onDelete }) {
               ))}
             </select>
           </div>
+
+          {cloud && (
+            <div className="field">
+              <label>공개 범위</label>
+              <div className="tog">
+                <div className={"chip" + (visibility === "private" ? " active" : "")} onClick={() => setVisibility("private")}>
+                  🔒 비공개
+                </div>
+                <div className={"chip" + (visibility === "public" ? " active" : "")} onClick={() => setVisibility("public")}>
+                  🌐 공개
+                </div>
+              </div>
+              <div className="hint" style={{ marginTop: 6 }}>
+                공개하면 내 공개 페이지 주소를 아는 누구나 이 여행의 날짜·장소·일정을 볼 수 있어요. 다가오는 여행은 비공개를 추천해요.
+              </div>
+            </div>
+          )}
 
           {editing && (
             <div className="modalDeleteRow">
