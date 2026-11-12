@@ -179,7 +179,13 @@ export default function Workspace({ initial, onChange, readOnly = false, cloud =
             trips={state.trips}
             userName={state.userName || "Me"}
             year={state.calendarYear}
-            onYear={(y) => update((st) => (st.calendarYear = y))}
+            month={state.calendarMonth ?? new Date().getMonth()}
+            onNav={(y, m) =>
+              update((st) => {
+                st.calendarYear = y;
+                st.calendarMonth = m;
+              })
+            }
             onOpen={setCurrentTripId}
           />
         ) : (

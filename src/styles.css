@@ -373,3 +373,33 @@ button,input,select,textarea{font-family:inherit;}
 .fruitOpt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);}
 .fruitOpt img{width:34px;height:auto;aspect-ratio:48/54;}
 .fruitOpt.on{border-color:#111827;color:var(--ink);background:#f9fafb;box-shadow:0 0 0 2px #111827 inset;}
+
+/* 달력 (월 보기) */
+.cal{display:grid;gap:12px;}
+.calHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.calNav{display:flex;align-items:center;gap:6px;}
+.calTitle{margin:0;font-size:24px;font-weight:800;min-width:150px;text-align:center;letter-spacing:-0.02em;}
+.calArrow{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:24px;line-height:1;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center;padding-bottom:3px;}
+.calArrow:hover{background:#f3f4f6;}
+.calTools{display:flex;align-items:center;gap:10px;}
+.calCount{font-size:13px;color:var(--muted);font-weight:600;}
+.calToday{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:13px;}
+.calGrid{border:1px solid var(--line);border-radius:20px;background:#fff;overflow:hidden;}
+.calWeekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--line);background:#fafafa;}
+.calWd{padding:10px 0;text-align:center;font-size:13px;font-weight:700;color:var(--muted);}
+.calWd.sun,.calDay.sun span{color:#dc2626;}
+.calWd.sat,.calDay.sat span{color:#2563eb;}
+.calWeek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));min-height:112px;position:relative;border-bottom:1px solid var(--line);row-gap:3px;padding-bottom:6px;}
+.calWeek:last-child{border-bottom:0;}
+.calDay{grid-row:1 / -1;border-right:1px solid #f0f0f0;padding:6px 8px;font-size:13px;font-weight:600;}
+.calDay:nth-child(7){border-right:0;}
+.calDay.other{background:#fafafa;}
+.calDay.other span{opacity:.4;}
+.calDay.today span{background:#111827;color:#fff !important;border-radius:999px;padding:2px 7px;}
+.calBar{z-index:1;margin:0 4px;border:0;border-radius:0;height:24px;padding:0 8px;font-size:12px;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-family:inherit;}
+.calBar.start{border-top-left-radius:8px;border-bottom-left-radius:8px;}
+.calBar.end{border-top-right-radius:8px;border-bottom-right-radius:8px;}
+.calBar:not(.start){margin-left:0;}
+.calBar:not(.end){margin-right:0;}
+.calBar:hover{filter:brightness(.96);}
+@media (max-width:640px){.calWeek{min-height:84px;}.calBar{font-size:11px;padding:0 4px;}.calTitle{font-size:20px;min-width:120px;}}

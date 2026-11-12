@@ -13,6 +13,7 @@ export function normalizeState(raw) {
   if (typeof state.userName !== "string") state.userName = "";
   if (!["calendar", "map"].includes(state.viewMode)) state.viewMode = "cards";
   if (state.calendarYear == null) state.calendarYear = new Date().getFullYear();
+  if (state.calendarMonth == null) state.calendarMonth = new Date().getMonth();
   if (!Array.isArray(state.trips)) state.trips = [];
   // 모달 작업용 임시값은 저장하지 않는다
   delete state._modalWithMode;

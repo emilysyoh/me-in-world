@@ -60,3 +60,11 @@ export function resizeDays(trip) {
 export function newStop() {
   return { id: uid(), time: "", emoji: "📍", name: "", query: "" };
 }
+
+// 카드용 날짜: 연도가 같으면 끝 날짜의 연도는 생략 → "2026-05-23 ~ 05-25"
+// 연도가 다르면 둘 다 → "2025-12-30 ~ 2026-01-02"
+export function cardDateRange(start, end) {
+  const s = String(start);
+  const e = String(end);
+  return s.slice(0, 4) === e.slice(0, 4) ? `${s} ~ ${e.slice(5)}` : `${s} ~ ${e}`;
+}

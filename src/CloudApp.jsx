@@ -17,7 +17,7 @@ function loadPrefs(uid) {
 }
 function savePrefs(uid, st) {
   try {
-    localStorage.setItem(`miw_prefs_${uid}`, JSON.stringify({ viewMode: st.viewMode, calendarYear: st.calendarYear }));
+    localStorage.setItem(`miw_prefs_${uid}`, JSON.stringify({ viewMode: st.viewMode, calendarYear: st.calendarYear, calendarMonth: st.calendarMonth }));
   } catch (e) {
     /* 무시 */
   }
@@ -213,6 +213,7 @@ export default function CloudApp({ session, profile }) {
     userName: profile.display_name,
     viewMode: ["calendar", "map"].includes(prefs.viewMode) ? prefs.viewMode : "cards",
     calendarYear: prefs.calendarYear || new Date().getFullYear(),
+    calendarMonth: prefs.calendarMonth ?? new Date().getMonth(),
     trips,
   };
 

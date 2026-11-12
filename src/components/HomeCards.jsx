@@ -1,4 +1,4 @@
-import { cardTitleLines } from "../lib/trip.js";
+import { cardTitleLines, cardDateRange } from "../lib/trip.js";
 
 // 홈: 여행 카드 목록 + 추가 카드
 export default function HomeCards({ trips, userName, readOnly = false, showVisibility = false, onOpen, onDelete, onAdd }) {
@@ -34,7 +34,7 @@ export default function HomeCards({ trips, userName, readOnly = false, showVisib
                 {where}
               </div>
               <div className="tripDates">
-                {trip.startDate && trip.endDate ? `${trip.startDate} ~ ${trip.endDate}` : "When: 미정"}
+                {trip.startDate && trip.endDate ? cardDateRange(trip.startDate, trip.endDate) : "날짜 미정"}
               </div>
             </div>
           );
