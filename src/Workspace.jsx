@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { downloadBackup, parseBackup, mergeImported } from "./lib/storage.js";
 import { applyTheme } from "./lib/themes.js";
+import { characterSrc } from "./lib/characters.js";
 import { uid, resizeDays, defaultDays } from "./lib/trip.js";
 import HomeCards from "./components/HomeCards.jsx";
 import CalendarView from "./components/CalendarView.jsx";
@@ -17,7 +18,7 @@ import TripModal from "./components/TripModal.jsx";
  * - cloud: 계정 모드면 공개/비공개 선택을 보여준다
  * - extraActions: 홈 오른쪽 위에 추가로 넣을 버튼들
  */
-export default function Workspace({ initial, onChange, readOnly = false, cloud = false, extraActions = null, banner = null }) {
+export default function Workspace({ initial, onChange, readOnly = false, cloud = false, extraActions = null, banner = null, character }) {
   const [state, setState] = useState(initial);
   const stateRef = useRef(initial);
   const [currentTripId, setCurrentTripId] = useState(null);
@@ -124,7 +125,7 @@ export default function Workspace({ initial, onChange, readOnly = false, cloud =
         <div className="brandWrap">
           <div className="brand" id="brand">
             <span id="brandText">{name}-in-World</span>
-            <img id="brandLogo" src="/logo.gif" alt="" />
+            <img id="brandLogo" src={characterSrc(character)} alt="" />
           </div>
         </div>
 

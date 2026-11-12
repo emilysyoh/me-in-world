@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@sun-typeface/suit": "2.0.5",
     "@supabase/supabase-js": "2.49.4",
     "emojibase-data": "16.0.3",
     "leaflet": "1.9.4",

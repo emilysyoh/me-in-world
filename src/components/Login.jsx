@@ -60,7 +60,7 @@ export default function Login() {
       <form className="authCard" onSubmit={submit}>
         <div className="authBrand">
           <span>Me-in-World</span>
-          <img src="/logo.gif" alt="" />
+          <img src="/characters/rabbit.svg" alt="" />
         </div>
 
         {sent ? (

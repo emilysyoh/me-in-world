@@ -1,5 +1,5 @@
 html, body, input, button, textarea, select { 
-      font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+      font-family: "SUIT Variable", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
       font-weight: 500;
     }
 
@@ -359,3 +359,10 @@ button,input,select,textarea{font-family:inherit;}
 /* 내용이 길어져도 창 안에서 스크롤 */
 .modal{max-height:calc(100vh - 36px);display:flex;flex-direction:column;}
 .modal .modalBody{overflow-y:auto;}
+
+/* 캐릭터 고르기 */
+.charGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.charOpt{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);}
+.charOpt img{width:100%;max-width:72px;height:auto;aspect-ratio:160/170;}
+.charOpt.on{border-color:#111827;color:var(--ink);background:#f9fafb;box-shadow:0 0 0 2px #111827 inset;}
+@media (max-width:420px){.charGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}}

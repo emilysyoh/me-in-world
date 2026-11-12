@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Workspace from "./Workspace.jsx";
-import { fetchMyTrips, upsertTrips, deleteTrips, signOut } from "./lib/cloud.js";
+import { fetchMyTrips, upsertTrips, deleteTrips, signOut, updateCharacter } from "./lib/cloud.js";
+import CharacterPicker from "./components/CharacterPicker.jsx";
 import { loadState } from "./lib/storage.js";
 import { LS_KEY } from "./config.js";
 import { publicUrl, shareLink } from "./lib/share.js";
@@ -53,6 +54,8 @@ export default function CloudApp({ session, profile }) {
   const [shareMsg, setShareMsg] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
+  const [character, setCharacter] = useState(profile.character || "rabbit");
+  const [charOpen, setCharOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const menuRef = useRef(null);
 
@@ -218,6 +221,7 @@ export default function CloudApp({ session, profile }) {
   return (
     <Workspace
       key={version}
+      character={character}
       initial={initial}
       onChange={onChange}
       cloud
@@ -256,6 +260,7 @@ export default function CloudApp({ session, profile }) {
                   {session.user.email}
                 </div>
                 <button onClick={() => window.open(publicUrl(profile.username), "_blank")}>🌐 내 공개 페이지 보기</button>
+                <button onClick={() => (setCharOpen(true), setMenuOpen(false))}>🐾 캐릭터 바꾸기</button>
                 <button onClick={() => (setPwOpen(true), setMenuOpen(false))}>🔑 비밀번호 변경</button>
                 <button
                   onClick={async () => {
@@ -276,6 +281,36 @@ export default function CloudApp({ session, profile }) {
                 flashNotice("비밀번호를 저장했어요");
               }}
             />
+          )}
+          {charOpen && (
+            <div className="overlay show" onMouseDown={(e) => e.target === e.currentTarget && setCharOpen(false)}>
+              <div className="modal" style={{ width: "min(520px,100%)" }}>
+                <div className="modalHead" style={{ background: "#e5e7eb" }}>
+                  <h3>캐릭터 바꾸기</h3>
+                  <button type="button" className="btn ghost small" onClick={() => setCharOpen(false)}>
+                    닫기
+                  </button>
+                </div>
+                <div className="modalBody">
+                  <CharacterPicker
+                    value={character}
+                    onChange={async (id) => {
+                      const prev = character;
+                      setCharacter(id);
+                      try {
+                        await updateCharacter(uid, id);
+                        profile.character = id;
+                        setCharOpen(false);
+                        flashNotice("캐릭터를 바꿨어요");
+                      } catch (e) {
+                        setCharacter(prev);
+                        alert("저장하지 못했어요. Supabase에 캐릭터 칸(002_character.sql)이 추가됐는지 확인해 주세요.");
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
           )}
           {notice && <div className="toast">{notice}</div>}
         </>

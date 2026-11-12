@@ -35,6 +35,7 @@ export default function PublicPage({ username }) {
     <Workspace
       key={username}
       readOnly
+      character={page.profile.character}
       initial={{ userName: page.profile.display_name, viewMode: "cards", calendarYear: new Date().getFullYear(), trips: page.trips }}
       extraActions={
         <>

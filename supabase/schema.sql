@@ -8,8 +8,12 @@ create table if not exists public.profiles (
   username     text not null unique
                check (username ~ '^[a-z0-9_-]{3,20}$'),   -- 공개 주소용 아이디 (#/u/아이디)
   display_name text not null default '',                  -- 화면에 보이는 이름 ({name}-in-World)
+  character    text not null default 'rabbit',            -- 로고 자리에 나오는 동물 캐릭터
   created_at   timestamptz not null default now()
 );
+
+-- 이미 만들어진 DB에 캐릭터 칸 추가 (처음 만들 때는 위에서 이미 생김)
+alter table public.profiles add column if not exists character text not null default 'rabbit';
 
 -- ===== 2. 여행: 유저마다 여러 개 =====
 create table if not exists public.trips (
