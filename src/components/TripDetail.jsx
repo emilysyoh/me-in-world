@@ -3,12 +3,15 @@ import { titleForTrip, dateRangeLabel, newStop } from "../lib/trip.js";
 import { geocode } from "../lib/geocode.js";
 import StopCard from "./StopCard.jsx";
 import TripMap from "./TripMap.jsx";
+import { removePhotos } from "../lib/photos.js";
 
 // 여행 상세: Day 탭 + 스팟 목록 + 지도
-export default function TripDetail({ trip, userName, update, onEdit, readOnly = false, showVisibility = false }) {
+// photoApi: 계정 모드일 때만 { upload(tripId, stopId, file) → {path,w,h} }
+export default function TripDetail({ trip, userName, update, onEdit, readOnly = false, showVisibility = false, photoApi = null }) {
   const [dayIdx, setDayIdx] = useState(0);
   const [geoStatus, setGeoStatus] = useState({}); // stopId -> "pending" | "fail" | "error"
   const attempted = useRef(new Set()); // 같은 검색어를 반복 요청하지 않게
+  const [photoBusy, setPhotoBusy] = useState({}); // stopId -> true (올리는 중)
 
   const safeDayIdx = Math.min(dayIdx, trip.days.length - 1);
   const day = trip.days[safeDayIdx];
@@ -20,6 +23,59 @@ export default function TripDetail({ trip, userName, update, onEdit, readOnly = 
       const d = t && t.days[safeDayIdx];
       const s = d && d.stops.find((x) => x.id === stopId);
       if (s) mutator(s, d);
+    });
+  }
+
+  // 이 여행 자체를 고치는 도우미 (대표 사진 등)
+  function editTrip(mutator) {
+    update((st) => {
+      const t = st.trips.find((x) => x.id === trip.id);
+      if (t) mutator(t);
+    });
+  }
+
+  // ===== 사진 =====
+  async function pickPhoto(stopId, file) {
+    setPhotoBusy((b) => ({ ...b, [stopId]: true }));
+    try {
+      const meta = await photoApi.upload(trip.id, stopId, file);
+      let old = null;
+      editTrip((t) => {
+        for (const d of t.days) {
+          const s = d.stops.find((x) => x.id === stopId);
+          if (!s) continue;
+          old = s.photo?.path || null;
+          s.photo = meta;
+        }
+        // 대표 사진이 없으면 첫 사진을 대표로, 바꾼 사진이 대표였으면 새 사진으로
+        if (!t.coverPhoto || t.coverPhoto === old) t.coverPhoto = meta.path;
+      });
+      if (old) removePhotos([old]);
+    } catch (e) {
+      alert(e.message || "사진을 올리지 못했어요.");
+    } finally {
+      setPhotoBusy((b) => ({ ...b, [stopId]: false }));
+    }
+  }
+
+  function removeStopPhoto(stopId) {
+    if (!confirm("이 스팟 사진을 지울까요?")) return;
+    let old = null;
+    editTrip((t) => {
+      for (const d of t.days) {
+        const s = d.stops.find((x) => x.id === stopId);
+        if (!s || !s.photo) continue;
+        old = s.photo.path;
+        s.photo = null;
+      }
+      if (old && t.coverPhoto === old) t.coverPhoto = null;
+    });
+    if (old) removePhotos([old]);
+  }
+
+  function setCover(path) {
+    editTrip((t) => {
+      t.coverPhoto = t.coverPhoto === path ? null : path; // 한 번 더 누르면 대표 해제
     });
   }
 
@@ -108,17 +164,32 @@ export default function TripDetail({ trip, userName, update, onEdit, readOnly = 
                   index={i}
                   status={geoStatus[s.id]}
                   readOnly={readOnly}
+                  photo={
+                    readOnly
+                      ? { isCover: !!s.photo?.path && trip.coverPhoto === s.photo.path }
+                      : photoApi && {
+                          isCover: !!s.photo?.path && trip.coverPhoto === s.photo.path,
+                          busy: !!photoBusy[s.id],
+                          onPick: (f) => pickPhoto(s.id, f),
+                          onRemove: () => removeStopPhoto(s.id),
+                          onSetCover: () => setCover(s.photo.path),
+                        }
+                  }
                   onSave={(patch) => editStop(s.id, (stop) => Object.assign(stop, patch))}
                   onApply={(patch) => {
                     // 다시 인식: 좌표를 지우면 위 자동 인식이 다시 돈다
                     attempted.current.delete(`${s.id}|${patch.query}`);
                     editStop(s.id, (stop) => Object.assign(stop, patch, { lat: null, lng: null, _display: null }));
                   }}
-                  onDelete={() =>
-                    editStop(s.id, (stop, d) => {
-                      d.stops = d.stops.filter((x) => x.id !== stop.id);
-                    })
-                  }
+                  onDelete={() => {
+                    const path = s.photo?.path;
+                    editTrip((t) => {
+                      const d = t.days[safeDayIdx];
+                      d.stops = d.stops.filter((x) => x.id !== s.id);
+                      if (path && t.coverPhoto === path) t.coverPhoto = null;
+                    });
+                    if (path) removePhotos([path]);
+                  }}
                   onDragStart={() => (dragFrom.current = i)}
                   onDrop={() => {
                     reorder(dragFrom.current, i);

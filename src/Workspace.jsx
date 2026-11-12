@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { downloadBackup, parseBackup, mergeImported } from "./lib/storage.js";
 import { applyTheme } from "./lib/themes.js";
 import { characterSrc, bagLightColor } from "./lib/characters.js";
+import { removePhotos, tripPhotoPaths } from "./lib/photos.js";
 import { uid, resizeDays, defaultDays } from "./lib/trip.js";
 import HomeCards from "./components/HomeCards.jsx";
 import CalendarView from "./components/CalendarView.jsx";
@@ -19,7 +20,7 @@ import TripModal from "./components/TripModal.jsx";
  * - leadingActions / shareAction / trailingActions: 홈 오른쪽 위 버튼들
  *   순서: [leading(저장됨)] [+] [카드·캘린더·지도] [share] [백업·가져오기] [trailing(계정)]
  */
-export default function Workspace({ initial, onChange, readOnly = false, cloud = false, leadingActions = null, shareAction = null, trailingActions = null, banner = null, character, bag }) {
+export default function Workspace({ initial, onChange, readOnly = false, cloud = false, leadingActions = null, shareAction = null, trailingActions = null, banner = null, character, bag, photoApi = null }) {
   const [state, setState] = useState(initial);
   const stateRef = useRef(initial);
   const [currentTripId, setCurrentTripId] = useState(null);
@@ -96,6 +97,8 @@ export default function Workspace({ initial, onChange, readOnly = false, cloud =
 
   function deleteTrip(id) {
     if (!confirm("이 여행 프로젝트를 삭제할까?")) return;
+    const paths = tripPhotoPaths(stateRef.current.trips.find((t) => t.id === id));
+    if (paths.length && photoApi) removePhotos(paths);
     update((st) => {
       st.trips = st.trips.filter((t) => t.id !== id);
     });
@@ -230,6 +233,7 @@ export default function Workspace({ initial, onChange, readOnly = false, cloud =
           update={update}
           readOnly={readOnly}
           showVisibility={cloud}
+          photoApi={photoApi}
           onEdit={() => setTripModal({ mode: "edit", tripId: currentTrip.id })}
         />
       )}

@@ -2,25 +2,30 @@ import { DndContext, PointerSensor, TouchSensor, KeyboardSensor, closestCenter, 
 import { SortableContext, rectSortingStrategy, useSortable, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { cardTitleLines, cardDateRange } from "../lib/trip.js";
+import { usePhotoUrl } from "../lib/photos.js";
 
 // 여행 카드 하나 (끌어서 순서 바꾸기 가능)
 function TripCard({ trip, userName, readOnly, showVisibility, onOpen, onDelete }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: trip.id, disabled: readOnly });
   const [who, where] = cardTitleLines(trip, userName);
+  const cover = usePhotoUrl(trip.coverPhoto); // 대표 사진 (없으면 테마 색)
   return (
     <div
       ref={setNodeRef}
-      className={"tripCard" + (isDragging ? " dragging" : "") + (readOnly ? "" : " draggable")}
+      className={"tripCard" + (isDragging ? " dragging" : "") + (readOnly ? "" : " draggable") + (cover ? " hasCover" : "")}
       style={{
         "--accent": trip.color || "#e5e7eb",
         "--titleColor": trip.titleColor || "#111827",
+        ...(cover ? { "--cover": `url("${cover}")` } : null),
         transform: CSS.Transform.toString(transform),
         transition,
       }}
       onClick={() => onOpen(trip.id)}
-      {...attributes}
-      {...listeners}
-      aria-roledescription={readOnly ? undefined : "끌어서 순서를 바꿀 수 있는 여행 카드"}
+      {...(readOnly ? { role: "button", tabIndex: 0 } : { ...attributes, ...listeners, "aria-roledescription": "끌어서 순서를 바꿀 수 있는 여행 카드" })}
+      onKeyDown={(e) => {
+        if (readOnly && (e.key === "Enter" || e.key === " ")) onOpen(trip.id);
+        else if (!readOnly && listeners?.onKeyDown) listeners.onKeyDown(e);
+      }}
     >
       {showVisibility && trip.visibility === "public" && (
         <span className="visBadge" title="공개된 여행">

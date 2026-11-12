@@ -5,6 +5,7 @@ import CharacterPicker from "./components/CharacterPicker.jsx";
 import { loadState } from "./lib/storage.js";
 import { LS_KEY } from "./config.js";
 import { publicUrl, shareLink } from "./lib/share.js";
+import { uploadStopPhoto } from "./lib/photos.js";
 import SetPasswordModal from "./components/SetPasswordModal.jsx";
 
 // 화면 설정(카드/캘린더, 연도)은 기기마다 브라우저에 저장
@@ -234,6 +235,7 @@ export default function CloudApp({ session, profile }) {
   return (
     <Workspace
       key={version}
+      photoApi={{ upload: (tripId, stopId, file) => uploadStopPhoto(uid, tripId, stopId, file) }}
       character={pick.character}
       bag={pick.bag}
       initial={initial}

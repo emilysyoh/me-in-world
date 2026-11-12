@@ -1,5 +1,6 @@
 import { useState } from "react";
 import EmojiPicker from "./EmojiPicker.jsx";
+import StopPhoto, { PhotoAddButton } from "./StopPhoto.jsx";
 
 const two = (v) => (v || "").replace(/\D/g, "").slice(0, 2);
 
@@ -10,7 +11,8 @@ function joinTime(hh, mm) {
 }
 
 // 스팟 카드 하나: 이모지 · 시간 · 이름 · 검색어(Query) · 인식 상태
-export default function StopCard({ stop, index, status, readOnly = false, onSave, onApply, onDelete, onDragStart, onDrop }) {
+// photo: 사진 기능(계정 모드에서만) { isCover, busy, onPick(file), onRemove(), onSetCover() }
+export default function StopCard({ stop, index, status, readOnly = false, photo = null, onSave, onApply, onDelete, onDragStart, onDrop }) {
   const [hh, setHh] = useState((stop.time || "").split(":")[0] || "");
   const [mm, setMm] = useState((stop.time || "").split(":")[1] || "");
   const [name, setName] = useState(stop.name || "");
@@ -64,6 +66,7 @@ export default function StopCard({ stop, index, status, readOnly = false, onSave
           </div>
         </div>
         {stop.query && <div className="hint" style={{ marginTop: 8, fontWeight: 500 }}>{stop.query}</div>}
+        {stop.photo?.path && <StopPhoto stop={stop} readOnly isCover={photo?.isCover} />}
       </div>
     );
   }
@@ -144,12 +147,24 @@ export default function StopCard({ stop, index, status, readOnly = false, onSave
         </button>
       </div>
 
-      <div className="qRow">
+      <div className="qRow" style={photo && !stop.photo?.path ? { gridTemplateColumns: "1fr 40px 40px" } : undefined}>
         <input value={query} placeholder="Query (주소/지점명)" onChange={(e) => setQuery(e.target.value)} onKeyDown={onEnter} />
         <button className="iconBtnCheck" title="적용" onClick={apply}>
           ✓
         </button>
+        {photo && !stop.photo?.path && <PhotoAddButton disabled={photo.busy} onPick={photo.onPick} />}
       </div>
+
+      {photo && (
+        <StopPhoto
+          stop={stop}
+          isCover={photo.isCover}
+          busy={photo.busy}
+          onPick={photo.onPick}
+          onRemove={photo.onRemove}
+          onSetCover={photo.onSetCover}
+        />
+      )}
 
       <div className="spotFoot">
         <div className="statusLine">{statusEl}</div>
