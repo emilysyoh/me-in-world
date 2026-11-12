@@ -256,7 +256,7 @@ export default function CloudApp({ session, profile }) {
                   {session.user.email}
                 </div>
                 <button onClick={() => window.open(publicUrl(profile.username), "_blank")}>🌐 내 공개 페이지 보기</button>
-                <button onClick={() => (setPwOpen(true), setMenuOpen(false))}>🔑 비밀번호 설정/변경</button>
+                <button onClick={() => (setPwOpen(true), setMenuOpen(false))}>🔑 비밀번호 변경</button>
                 <button
                   onClick={async () => {
                     await flush();

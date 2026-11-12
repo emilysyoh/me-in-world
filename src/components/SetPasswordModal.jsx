@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { setPassword } from "../lib/cloud.js";
 
-// 비밀번호 설정/변경 (메일 링크로 가입한 사람, 비밀번호 재설정 링크로 들어온 사람)
-export default function SetPasswordModal({ title = "비밀번호 설정", onClose, onDone }) {
+// 비밀번호 변경 / 비밀번호 재설정 링크로 들어온 사람의 새 비밀번호 설정
+export default function SetPasswordModal({ title = "비밀번호 변경", onClose, onDone }) {
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
   const [busy, setBusy] = useState(false);
@@ -46,7 +46,7 @@ export default function SetPasswordModal({ title = "비밀번호 설정", onClos
           </div>
           {err && <div className="authErr">{err}</div>}
           <div className="hint" style={{ margin: 0 }}>
-            설정하면 다음부터 이메일 + 비밀번호로 로그인할 수 있어요. 메일 링크 로그인도 계속 쓸 수 있어요.
+            저장하면 다음 로그인부터 새 비밀번호를 쓰면 돼요.
           </div>
         </div>
         <div className="modalFoot">

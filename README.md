@@ -17,5 +17,5 @@ GitHub에 올리면 Vercel이 자동으로 빌드·배포한다 (Framework: Vite
 ## 계정·DB (Supabase)
 - 설정값: `src/config.js` 의 `SUPABASE_URL`, `SUPABASE_KEY` (publishable 키만. secret 키 금지)
 - DB 구조·보안 규칙: `supabase/schema.sql` → Supabase SQL Editor 에서 실행
-- 로그인: 이메일+비밀번호 또는 메일 링크. 공개 페이지: `/#/u/아이디`
+- 로그인: 이메일+비밀번호 (가입 시 인증 메일, 비밀번호 찾기 메일). 공개 페이지: `/#/u/아이디`
 - 저장: `src/CloudApp.jsx` 가 바뀐 여행만 골라 저장 (`src/lib/cloud.js`)

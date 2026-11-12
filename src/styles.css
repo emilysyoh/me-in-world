@@ -240,12 +240,12 @@ html, body, input, button, textarea, select {
   gap:10px;
 }
 #brandLogo{
-  height:48px;
+  height:72px;
   width:auto;
   display:block;
 }
 @media (max-width:640px){
-  #brandLogo{ height:34px; }
+  #brandLogo{ height:51px; }
 }
 
 
@@ -301,7 +301,7 @@ html, body, input, button, textarea, select {
 .authWrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;}
 .authCard{width:min(440px,100%);background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.08);padding:28px 24px;display:grid;gap:14px;}
 .authBrand{display:flex;align-items:center;gap:10px;font-size:30px;font-weight:600;letter-spacing:-0.02em;}
-.authBrand img{height:42px;}
+.authBrand img{height:63px;}
 .authCard input{border:1px solid var(--line);border-radius:14px;padding:12px;font-size:15px;outline:none;}
 .authCard .btn{width:100%;}
 .authErr{color:#b91c1c;font-size:13px;font-weight:600;}

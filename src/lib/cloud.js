@@ -66,14 +66,6 @@ export async function setPassword(password) {
   if (error) throw new Error(koAuthError(error));
 }
 
-export async function sendLoginLink(email) {
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: redirectTo() },
-  });
-  if (error) throw new Error(koAuthError(error));
-}
-
 export async function signOut() {
   await supabase.auth.signOut();
 }
