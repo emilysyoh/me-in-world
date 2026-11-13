@@ -41,3 +41,40 @@ export async function shareLink(url, title) {
 }
 
 export { copyText };
+
+// ===== 여행별 공개 주소: #/u/아이디/여행이름 =====
+function slugify(s) {
+  const v = String(s || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[\s_]+/g, "-")
+    .replace(/[^\p{L}\p{N}-]/gu, "")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+  return v || "trip";
+}
+
+// 공개된 여행들에 겹치지 않는 주소 이름을 붙인다 (보는 사람·주인 모두 같은 결과가 나오게 날짜·id 순으로 정함)
+// 같은 이름이면 연도를 붙이고(busan-2026), 그래도 겹치면 -2, -3
+export function tripSlugs(trips) {
+  const pub = (trips || []).filter((t) => t.visibility === "public");
+  const sorted = [...pub].sort((a, b) => String(a.startDate || "9999").localeCompare(String(b.startDate || "9999")) || String(a.id).localeCompare(String(b.id)));
+  const base = new Map(sorted.map((t) => [t.id, slugify(t.where)]));
+  const count = {};
+  for (const s of base.values()) count[s] = (count[s] || 0) + 1;
+  const used = new Set();
+  const out = new Map();
+  for (const t of sorted) {
+    let s = base.get(t.id);
+    if (count[s] > 1 && t.startDate) s = `${s}-${String(t.startDate).slice(0, 4)}`;
+    let final = s;
+    for (let n = 2; used.has(final); n++) final = `${s}-${n}`;
+    used.add(final);
+    out.set(t.id, final);
+  }
+  return out;
+}
+
+export function tripUrl(username, slug) {
+  return `${publicUrl(username)}/${encodeURIComponent(slug)}`;
+}

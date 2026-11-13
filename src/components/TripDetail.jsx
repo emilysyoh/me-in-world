@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { titleForTrip, dateRangeLabel, newStop } from "../lib/trip.js";
 import { geocode } from "../lib/geocode.js";
 import StopCard from "./StopCard.jsx";
+import { shareLink } from "../lib/share.js";
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
@@ -11,7 +12,8 @@ import CoverCropModal from "./CoverCropModal.jsx";
 
 // 여행 상세: Day 탭 + 스팟 목록 + 지도
 // photoApi: 계정 모드일 때만 { upload(tripId, stopId, file) → {path,w,h} }
-export default function TripDetail({ trip, userName, update, onEdit, readOnly = false, showVisibility = false, photoApi = null }) {
+export default function TripDetail({ trip, userName, update, onEdit, readOnly = false, showVisibility = false, photoApi = null, tripLink = null }) {
+  const [linkMsg, setLinkMsg] = useState("");
   const [dayIdx, setDayIdx] = useState(0);
   const [geoStatus, setGeoStatus] = useState({}); // stopId -> "pending" | "fail" | "error"
   const attempted = useRef(new Set()); // 같은 검색어를 반복 요청하지 않게
@@ -147,6 +149,21 @@ export default function TripDetail({ trip, userName, update, onEdit, readOnly = 
             </div>
           </div>
           <div className="tripHeaderRight">
+            {tripLink && (
+              <button
+                type="button"
+                className="ioBtn tripLinkBtn"
+                title={tripLink}
+                onClick={async () => {
+                  const r = await shareLink(tripLink, titleForTrip(trip, userName));
+                  if (r === "failed") window.prompt("아래 주소를 복사해서 공유하세요", tripLink);
+                  setLinkMsg(r === "copied" ? "복사됨!" : "");
+                  setTimeout(() => setLinkMsg(""), 2000);
+                }}
+              >
+                {linkMsg || "🔗 이 여행 링크"}
+              </button>
+            )}
             {!readOnly && (
               <button id="detailGearBtn" type="button" aria-label="편집" onClick={onEdit}>
                 ⚙️

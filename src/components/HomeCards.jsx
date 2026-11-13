@@ -26,11 +26,16 @@ function TripCard({ trip, userName, readOnly, showVisibility, onOpen, onDelete }
         else if (!readOnly && listeners?.onKeyDown) listeners.onKeyDown(e);
       }}
     >
-      {showVisibility && trip.visibility === "public" && (
-        <span className="visBadge" title="공개된 여행">
-          🌐 공개
-        </span>
-      )}
+      {showVisibility &&
+        (trip.visibility === "public" ? (
+          <span className="visBadge" title="공개된 여행">
+            🌐 공개
+          </span>
+        ) : (
+          <span className="visBadge private" title="나만 보는 여행">
+            🔒 비공개
+          </span>
+        ))}
       {!readOnly && (
         <button
           className="tripDelBtn"

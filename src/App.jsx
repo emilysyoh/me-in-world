@@ -10,8 +10,15 @@ import { cloudEnabled, getSession, onAuthChange, getMyProfile, signOut, noteUnex
 
 // 주소의 # 뒤를 읽는다: #/u/아이디 → 공개 페이지, 그 외 → 내 여행
 function readRoute() {
-  const m = window.location.hash.match(/^#\/u\/([a-z0-9_-]+)/i);
-  return m ? { page: "public", username: m[1].toLowerCase() } : { page: "home" };
+  const m = window.location.hash.match(/^#\/u\/([a-z0-9_-]+)(?:\/([^/?#]+))?/i);
+  if (!m) return { page: "home" };
+  let trip = null;
+  try {
+    trip = m[2] ? decodeURIComponent(m[2]).toLowerCase() : null;
+  } catch (e) {
+    trip = m[2] || null;
+  }
+  return { page: "public", username: m[1].toLowerCase(), trip };
 }
 
 export default function App() {
@@ -24,7 +31,7 @@ export default function App() {
 
   if (route.page === "public") {
     if (!cloudEnabled) return <div className="authWrap hint">공개 페이지는 계정 기능이 켜진 뒤에 볼 수 있어요.</div>;
-    return <PublicPage username={route.username} />;
+    return <PublicPage username={route.username} tripSlug={route.trip} />;
   }
 
   // Supabase 설정 전: 이 브라우저에만 저장하는 예전 방식

@@ -20,10 +20,19 @@ import TripModal from "./components/TripModal.jsx";
  * - leadingActions / shareAction / trailingActions: 홈 오른쪽 위 버튼들
  *   순서: [leading(저장됨)] [+] [카드·캘린더·지도] [share] [백업·가져오기] [trailing(계정)]
  */
-export default function Workspace({ initial, onChange, readOnly = false, cloud = false, leadingActions = null, shareAction = null, trailingActions = null, banner = null, character, bag, photoApi = null }) {
+export default function Workspace({ initial, onChange, readOnly = false, cloud = false, leadingActions = null, shareAction = null, trailingActions = null, banner = null, character, bag, photoApi = null, openTripId = undefined, onTripOpen = null, tripLink = null }) {
   const [state, setState] = useState(initial);
   const stateRef = useRef(initial);
-  const [currentTripId, setCurrentTripId] = useState(null);
+  const [currentTripId, setCurrentTripIdRaw] = useState(openTripId ?? null);
+  // 주소(#/u/아이디/여행)로 여행을 여닫을 수 있게: 바깥에서 정해주면 따른다
+  useEffect(() => {
+    if (openTripId !== undefined) setCurrentTripIdRaw(openTripId);
+  }, [openTripId]);
+  function setCurrentTripId(id) {
+    setCurrentTripIdRaw(id);
+    if (onTripOpen) onTripOpen(id);
+    if (id) window.scrollTo(0, 0);
+  }
   const [tripModal, setTripModal] = useState(null); // null | {mode:"create"} | {mode:"edit", tripId}
   const [toast, setToast] = useState("");
   const fileRef = useRef(null);
@@ -96,7 +105,7 @@ export default function Workspace({ initial, onChange, readOnly = false, cloud =
   }
 
   function deleteTrip(id) {
-    if (!confirm("이 여행 프로젝트를 삭제할까?")) return;
+    if (!confirm("정말 이 카드를 삭제하시겠습니까?")) return;
     const paths = tripPhotoPaths(stateRef.current.trips.find((t) => t.id === id));
     if (paths.length && photoApi) removePhotos(paths);
     update((st) => {
@@ -235,6 +244,7 @@ export default function Workspace({ initial, onChange, readOnly = false, cloud =
           readOnly={readOnly}
           showVisibility={cloud}
           photoApi={photoApi}
+          tripLink={tripLink ? tripLink(currentTrip, state.trips) : null}
           onEdit={() => setTripModal({ mode: "edit", tripId: currentTrip.id })}
         />
       )}

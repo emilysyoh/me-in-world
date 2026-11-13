@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Workspace from "./Workspace.jsx";
 import { fetchPublicPage } from "./lib/cloud.js";
-import { publicUrl, shareLink } from "./lib/share.js";
+import { publicUrl, shareLink, tripSlugs, tripUrl } from "./lib/share.js";
 
 // 남의 공개 페이지: #/u/아이디 (로그인 없이 볼 수 있음, 보기 전용)
-export default function PublicPage({ username }) {
+// 여행 하나: #/u/아이디/여행이름 (예: #/u/emily/busan)
+export default function PublicPage({ username, tripSlug = null }) {
   const [page, setPage] = useState(undefined); // undefined = 불러오는 중, null = 없음
   const [err, setErr] = useState("");
   const [shareMsg, setShareMsg] = useState("");
@@ -15,6 +16,13 @@ export default function PublicPage({ username }) {
       .then(setPage)
       .catch((e) => setErr(e.message || "불러오지 못했어요."));
   }, [username]);
+
+  const slugs = useMemo(() => tripSlugs(page?.trips), [page]);
+  const openTripId = useMemo(() => {
+    if (!page || !tripSlug) return null;
+    for (const [id, sl] of slugs) if (sl === tripSlug) return id;
+    return page.trips.some((t) => t.id === tripSlug) ? tripSlug : null; // 예전 주소(id)도 열리게
+  }, [page, slugs, tripSlug]);
 
   if (err) return <div className="authWrap authErr">{err}</div>;
   if (page === undefined) return <div className="authWrap hint">불러오는 중...</div>;
@@ -35,6 +43,12 @@ export default function PublicPage({ username }) {
     <Workspace
       key={username}
       readOnly
+      openTripId={openTripId}
+      onTripOpen={(id) => {
+        const next = id && slugs.get(id) ? `#/u/${page.profile.username}/${encodeURIComponent(slugs.get(id))}` : `#/u/${page.profile.username}`;
+        if (window.location.hash !== next) window.location.hash = next;
+      }}
+      tripLink={(t) => (slugs.get(t.id) ? tripUrl(page.profile.username, slugs.get(t.id)) : null)}
       character={page.profile.character}
       bag={page.profile.bag}
       initial={{ userName: page.profile.display_name, viewMode: "cards", calendarYear: new Date().getFullYear(), calendarMonth: new Date().getMonth(), trips: page.trips }}
@@ -62,11 +76,17 @@ export default function PublicPage({ username }) {
         </a>
       }
       banner={
+        tripSlug && !openTripId ? (
+          <div className="banner" style={{ fontWeight: 500 }}>
+            <span>이 여행은 없거나 비공개로 바뀌었어요. 다른 공개 여행을 둘러보세요.</span>
+          </div>
+        ) : (
         <div className="banner" style={{ fontWeight: 500 }}>
           <span>
             🌐 <b>@{page.profile.username}</b> 님이 공개한 여행이에요.
           </span>
         </div>
+        )
       }
     />
   );

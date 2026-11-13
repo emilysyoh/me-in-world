@@ -4,7 +4,7 @@ import { fetchMyTrips, upsertTrips, deleteTrips, signOut, updateCharacter } from
 import CharacterPicker from "./components/CharacterPicker.jsx";
 import { loadState } from "./lib/storage.js";
 import { LS_KEY } from "./config.js";
-import { publicUrl, shareLink } from "./lib/share.js";
+import { publicUrl, shareLink, tripSlugs, tripUrl } from "./lib/share.js";
 import { uploadStopPhoto } from "./lib/photos.js";
 import SetPasswordModal from "./components/SetPasswordModal.jsx";
 
@@ -238,6 +238,7 @@ export default function CloudApp({ session, profile }) {
       photoApi={{ upload: (tripId, stopId, file) => uploadStopPhoto(uid, tripId, stopId, file) }}
       character={pick.character}
       bag={pick.bag}
+      tripLink={(t, all) => (t.visibility === "public" ? tripUrl(profile.username, tripSlugs(all).get(t.id)) : null)}
       initial={initial}
       onChange={onChange}
       cloud
