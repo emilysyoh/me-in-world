@@ -54,12 +54,38 @@ export async function resizeImage(file) {
 
 // ===== 올리기 / 지우기 =====
 // 반환: { path, w, h }  (스팟의 photo 칸에 그대로 저장)
+// GIF 는 줄이면 움직임이 사라져서 원본 그대로 올린다 (최대 GIF_MAX)
+const GIF_MAX = 10 * 1024 * 1024;
+async function gifSize(file) {
+  const img = await decode(file);
+  const out = { width: img.width, height: img.height };
+  if (img.close) img.close();
+  return out;
+}
+
 export async function uploadStopPhoto(uid, tripId, stopId, file) {
-  const { blob, width, height } = await resizeImage(file);
-  const path = `${uid}/${tripId}/${stopId}-${Date.now()}.jpg`;
-  const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg", upsert: false });
+  const isGif = file.type === "image/gif" || /\.gif$/i.test(file.name || "");
+  let blob, width, height, ext, contentType;
+  if (isGif) {
+    if (file.size > GIF_MAX) throw new Error("GIF가 너무 커요. 10MB 이하로 올려 주세요.");
+    try {
+      ({ width, height } = await gifSize(file));
+    } catch (e) {
+      throw new Error("이 GIF는 열 수 없어요.");
+    }
+    blob = file;
+    ext = "gif";
+    contentType = "image/gif";
+  } else {
+    ({ blob, width, height } = await resizeImage(file));
+    ext = "jpg";
+    contentType = "image/jpeg";
+  }
+  const path = `${uid}/${tripId}/${stopId}-${Date.now()}.${ext}`;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType, upsert: false });
   if (error) {
     if (/bucket/i.test(error.message || "")) throw new Error("사진 저장소가 아직 없어요. Supabase에서 003_photos.sql 을 실행해 주세요.");
+    if (isGif && /mime|type|size|large/i.test(error.message || "")) throw new Error("GIF 올리기가 아직 안 켜져 있어요. Supabase에서 004_gif.sql 을 실행해 주세요.");
     throw new Error("사진을 올리지 못했어요: " + (error.message || ""));
   }
   return { path, w: width, h: height };

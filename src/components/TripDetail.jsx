@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { titleForTrip, dateRangeLabel, newStop } from "../lib/trip.js";
 import { geocode } from "../lib/geocode.js";
 import StopCard from "./StopCard.jsx";
+import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
+import { SortableContext, verticalListSortingStrategy, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import TripMap from "./TripMap.jsx";
 import { removePhotos, findPhotoMeta } from "../lib/photos.js";
 import CoverCropModal from "./CoverCropModal.jsx";
@@ -127,7 +130,10 @@ export default function TripDetail({ trip, userName, update, onEdit, readOnly = 
     });
   }
 
-  const dragFrom = useRef(null);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
 
   return (
     <div id="detailView">
@@ -160,6 +166,16 @@ export default function TripDetail({ trip, userName, update, onEdit, readOnly = 
 
         <div className="content">
           <div className="left">
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              modifiers={[restrictToVerticalAxis]}
+              onDragEnd={({ active, over }) => {
+                if (!over || active.id === over.id) return;
+                reorder(day.stops.findIndex((x) => x.id === active.id), day.stops.findIndex((x) => x.id === over.id));
+              }}
+            >
+            <SortableContext items={day.stops.map((x) => x.id)} strategy={verticalListSortingStrategy}>
             <div id="stopsList">
               {day.stops.map((s, i) => (
                 <StopCard
@@ -195,14 +211,11 @@ export default function TripDetail({ trip, userName, update, onEdit, readOnly = 
                     });
                     if (path) removePhotos([path]);
                   }}
-                  onDragStart={() => (dragFrom.current = i)}
-                  onDrop={() => {
-                    reorder(dragFrom.current, i);
-                    dragFrom.current = null;
-                  }}
                 />
               ))}
             </div>
+            </SortableContext>
+            </DndContext>
             {!readOnly && (
               <button className="btn" style={{ width: "100%", marginTop: 8 }} onClick={addStop}>
                 스팟 추가
@@ -211,7 +224,7 @@ export default function TripDetail({ trip, userName, update, onEdit, readOnly = 
             {!readOnly && <div className="hint">
               • Query 수정 후 <b>Enter</b> 치면 해당 스팟만 다시 인식한다.
               <br />• 저장은 자동이다. (홈의 <b>백업</b>으로 파일 보관 가능)
-              <br />• 스팟 카드는 <b>드래그</b>해서 순서를 바꿀 수 있다.
+              <br />• 스팟 카드 왼쪽 <b>⋮⋮ 손잡이</b>를 끌어서 순서를 바꿀 수 있다.
             </div>}
             {readOnly && !day.stops.length && <div className="hint">이 날은 아직 스팟이 없어요.</div>}
           </div>

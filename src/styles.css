@@ -517,3 +517,26 @@ button.miniDay{cursor:pointer;font-weight:800;}
 .dateRange input[type="date"] { width: 160px; max-width: calc(50% - 14px); flex: 0 1 auto; }
 .dateRange .dateTilde { font-weight: 700; color: var(--muted); }
 .dateRange.off .dateTilde { opacity: 0.4; }
+
+/* 스팟 카드: 보기 전용 → 글은 왼쪽, 사진은 오른쪽 */
+.stop.stopView{display:flex;align-items:center;gap:12px;cursor:default;user-select:auto;}
+.stopViewMain{flex:1;min-width:0;}
+.stopQuery{margin-top:8px;font-size:14px;font-weight:500;color:var(--muted);line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;}
+.stop.stopView .photoRow{margin-top:0;flex:none;}
+@media (max-width:640px){
+  .stopQuery{font-size:15px;}
+  .stop.stopView .photoThumb{width:84px;height:84px;}
+}
+
+/* 스팟 카드: 편집 → 왼쪽 손잡이로 순서 바꾸기 */
+.stop.stopEdit{display:flex;gap:6px;padding-left:4px;cursor:default;user-select:auto;position:relative;}
+.stop.stopEdit.dragging{opacity:.85;z-index:5;box-shadow:0 10px 24px rgba(0,0,0,.18);}
+.stopBody{flex:1;min-width:0;}
+.dragHandle{flex:none;width:20px;align-self:stretch;border:0;padding:0;border-radius:10px;background:transparent;cursor:grab;touch-action:none;display:flex;align-items:center;justify-content:center;color:rgba(17,24,39,.4);}
+.dragHandle:hover,.dragHandle:focus-visible{background:rgba(0,0,0,.05);color:rgba(17,24,39,.7);}
+.dragHandle:active{cursor:grabbing;}
+.dragHandle span{width:8px;height:22px;background-image:radial-gradient(circle,currentColor 1.6px,transparent 1.8px);background-size:4px 5.5px;background-position:0 0;}
+@media (max-width:640px){ .dragHandle{width:26px;} .dragHandle span{width:9px;height:26px;background-size:4.5px 6.5px;} }
+@media (max-width:980px){ .content{grid-template-columns:minmax(0,1fr);} .left,.right{min-width:0;} }
+.qRow{grid-template-columns:minmax(0,1fr) 40px;} .qRow input{min-width:0;width:100%;box-sizing:border-box;}
+.spotHeader{grid-template-columns:34px 52px minmax(0,1fr) 40px;} .spotNameWrap{min-width:0;}

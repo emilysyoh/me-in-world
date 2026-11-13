@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import EmojiPicker from "./EmojiPicker.jsx";
 import StopPhoto, { PhotoAddButton } from "./StopPhoto.jsx";
 
@@ -12,13 +14,13 @@ function joinTime(hh, mm) {
 
 // 스팟 카드 하나: 이모지 · 시간 · 이름 · 검색어(Query) · 인식 상태
 // photo: 사진 기능(계정 모드에서만) { isCover, busy, onPick(file), onRemove(), onSetCover() }
-export default function StopCard({ stop, index, status, readOnly = false, photo = null, onSave, onApply, onDelete, onDragStart, onDrop }) {
+export default function StopCard({ stop, index, status, readOnly = false, photo = null, onSave, onApply, onDelete }) {
+  // 왼쪽 손잡이로만 끌어서 순서 바꾸기 (폰에서도 스크롤과 안 헷갈림)
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: stop.id, disabled: readOnly });
   const [hh, setHh] = useState((stop.time || "").split(":")[0] || "");
   const [mm, setMm] = useState((stop.time || "").split(":")[1] || "");
   const [name, setName] = useState(stop.name || "");
   const [query, setQuery] = useState(stop.query || "");
-  const [dragging, setDragging] = useState(false);
-  const [dropTarget, setDropTarget] = useState(false);
 
   const fields = () => ({ time: joinTime(hh, mm), name: name.trim(), query: query.trim() });
   const saveQuiet = () => onSave({ time: joinTime(hh, mm), name: name.trim() }); // 칸에서 나갈 때 자동 저장
@@ -56,7 +58,8 @@ export default function StopCard({ stop, index, status, readOnly = false, photo 
   // 보기 전용 (남의 공개 페이지)
   if (readOnly) {
     return (
-      <div className="stop" style={{ cursor: "default" }}>
+      <div className="stop stopView">
+        <div className="stopViewMain">
         <div className="spotHeader" style={{ gridTemplateColumns: "34px 52px 1fr" }}>
           <span className="emojiBtn">{stop.emoji || "📍"}</span>
           <div className="timeWrap" style={{ fontSize: 12, color: "rgba(17,24,39,.75)" }}>{stop.time || ""}</div>
@@ -65,7 +68,8 @@ export default function StopCard({ stop, index, status, readOnly = false, photo 
             <b style={{ fontSize: 12 }}>{stop.name || "Spot"}</b>
           </div>
         </div>
-        {stop.query && <div className="hint" style={{ marginTop: 8, fontWeight: 500 }}>{stop.query}</div>}
+        {stop.query && <div className="stopQuery">{stop.query}</div>}
+        </div>
         {stop.photo?.path && <StopPhoto stop={stop} readOnly isCover={photo?.isCover} />}
       </div>
     );
@@ -73,33 +77,14 @@ export default function StopCard({ stop, index, status, readOnly = false, photo 
 
   return (
     <div
-      className={"stop" + (dragging ? " dragging" : "") + (dropTarget ? " drop-target" : "")}
-      draggable
-      onDragStart={(e) => {
-        setDragging(true);
-        onDragStart();
-        try {
-          e.dataTransfer.effectAllowed = "move";
-          e.dataTransfer.setData("text/plain", String(index));
-        } catch (err) {
-          /* 일부 브라우저 */
-        }
-      }}
-      onDragEnd={() => {
-        setDragging(false);
-        setDropTarget(false);
-      }}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setDropTarget(true);
-      }}
-      onDragLeave={() => setDropTarget(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setDropTarget(false);
-        onDrop();
-      }}
+      ref={setNodeRef}
+      className={"stop stopEdit" + (isDragging ? " dragging" : "")}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
     >
+      <button type="button" className="dragHandle" ref={setActivatorNodeRef} {...attributes} {...listeners} aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">
+        <span />
+      </button>
+      <div className="stopBody">
       <div className="spotHeader">
         <EmojiPicker value={stop.emoji || "📍"} onPick={(emoji) => onSave({ time: joinTime(hh, mm), name: name.trim(), emoji })} />
 
@@ -147,7 +132,7 @@ export default function StopCard({ stop, index, status, readOnly = false, photo 
         </button>
       </div>
 
-      <div className="qRow" style={photo && !stop.photo?.path ? { gridTemplateColumns: "1fr 40px 40px" } : undefined}>
+      <div className="qRow" style={photo && !stop.photo?.path ? { gridTemplateColumns: "minmax(0,1fr) 40px 40px" } : undefined}>
         <input value={query} placeholder="Query (주소/지점명)" onChange={(e) => setQuery(e.target.value)} onKeyDown={onEnter} />
         <button className="iconBtnCheck" title="적용" onClick={apply}>
           ✓
@@ -170,6 +155,7 @@ export default function StopCard({ stop, index, status, readOnly = false, photo 
       <div className="spotFoot">
         <div className="statusLine">{statusEl}</div>
         <div className="hintRight">Enter로 반영</div>
+      </div>
       </div>
     </div>
   );
