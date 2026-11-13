@@ -567,3 +567,13 @@ button.miniDay{cursor:pointer;font-weight:800;}
   .content{align-items:start;}
   .content > .right{position:sticky;top:16px;height:calc(100vh - 32px);min-height:520px;}
 }
+
+/* 크게 보기: 좌우 넘기기 */
+.lightboxNav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:999px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:34px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 4px;}
+.lightboxNav:hover{background:rgba(255,255,255,.3);}
+.lightboxNav.prev{left:16px;}
+.lightboxNav.next{right:16px;}
+.lightboxCount{position:absolute;top:24px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.85);font-size:13px;font-weight:600;}
+.lightbox img{cursor:default;}
+@media (min-width:641px){ .lightbox{padding:24px 84px;} }
+@media (max-width:640px){ .lightboxNav{width:40px;height:40px;font-size:28px;background:rgba(0,0,0,.35);} .lightboxNav.prev{left:8px;} .lightboxNav.next{right:8px;} }

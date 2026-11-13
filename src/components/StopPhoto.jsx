@@ -1,12 +1,51 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePhotoUrl } from "../lib/photos.js";
 
 // 크게 보기
-export function PhotoLightbox({ url, alt, caption, onClose }) {
+export function PhotoLightbox({ url, alt, caption, onClose, onPrev, onNext, counter }) {
+  // 키보드: ← → 로 넘기기, Esc 로 닫기
+  useEffect(() => {
+    function onKey(e) {
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowLeft" && onPrev) onPrev();
+      else if (e.key === "ArrowRight" && onNext) onNext();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, onPrev, onNext]);
+
+  // 폰: 옆으로 쓸어서 넘기기
+  const touch = useRef(null);
+  const stop = (e) => e.stopPropagation();
+
   return (
-    <div className="lightbox" role="dialog" aria-label="사진 크게 보기" onClick={onClose}>
-      <img src={url} alt={alt} />
+    <div
+      className="lightbox"
+      role="dialog"
+      aria-label="사진 크게 보기"
+      onClick={onClose}
+      onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+      onTouchEnd={(e) => {
+        if (touch.current == null) return;
+        const dx = e.changedTouches[0].clientX - touch.current;
+        touch.current = null;
+        if (dx > 50 && onPrev) onPrev();
+        else if (dx < -50 && onNext) onNext();
+      }}
+    >
+      {url ? <img src={url} alt={alt} onClick={stop} /> : <span className="photoBusy" style={{ color: "#fff" }}>…</span>}
       {caption && <div className="lightboxCap">{caption}</div>}
+      {counter && <div className="lightboxCount">{counter}</div>}
+      {onPrev && (
+        <button type="button" className="lightboxNav prev" aria-label="이전 사진" onClick={(e) => (stop(e), onPrev())}>
+          ‹
+        </button>
+      )}
+      {onNext && (
+        <button type="button" className="lightboxNav next" aria-label="다음 사진" onClick={(e) => (stop(e), onNext())}>
+          ›
+        </button>
+      )}
       <button type="button" className="lightboxClose" aria-label="닫기" onClick={onClose}>
         ✕
       </button>
