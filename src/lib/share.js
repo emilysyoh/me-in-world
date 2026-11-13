@@ -1,7 +1,14 @@
 import { romanize } from "./romanize.js";
 // 공개 페이지 주소 공유: 휴대폰에서는 공유 창(카톡 등), 컴퓨터에서는 클립보드 복사
 export function publicUrl(username) {
-  return `${window.location.origin}/#/u/${username}`;
+  return `${window.location.origin}/u/${username}`;
+}
+
+// 새로고침 없이 주소만 바꾸기 (공개 페이지 안에서 여행 열고 닫을 때)
+export function navigate(path) {
+  if (window.location.pathname + window.location.hash === path) return;
+  window.history.pushState(null, "", path);
+  window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
 async function copyText(text) {
@@ -43,7 +50,7 @@ export async function shareLink(url, title) {
 
 export { copyText };
 
-// ===== 여행별 공개 주소: #/u/아이디/여행이름 =====
+// ===== 여행별 공개 주소: /u/아이디/여행이름 =====
 function slugify(s) {
   const v = romanize(s)
     .normalize("NFKD")

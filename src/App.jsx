@@ -8,9 +8,12 @@ import SetPasswordModal from "./components/SetPasswordModal.jsx";
 import { loadState, saveState } from "./lib/storage.js";
 import { cloudEnabled, getSession, onAuthChange, getMyProfile, signOut, noteUnexpectedSignOut, askPersistentStorage } from "./lib/cloud.js";
 
-// 주소의 # 뒤를 읽는다: #/u/아이디 → 공개 페이지, 그 외 → 내 여행
+// 주소 읽기: /u/아이디(/여행) → 공개 페이지, 그 외 → 내 여행
+// 예전 주소(#/u/아이디/여행)도 받아서 새 주소로 바꿔준다
 function readRoute() {
-  const m = window.location.hash.match(/^#\/u\/([a-z0-9_-]+)(?:\/([^/?#]+))?/i);
+  const old = window.location.hash.match(/^#(\/u\/[^?#]+)/i);
+  if (old) window.history.replaceState(null, "", old[1]);
+  const m = window.location.pathname.match(/^\/u\/([a-z0-9_-]+)(?:\/([^/?#]+))?/i);
   if (!m) return { page: "home" };
   let trip = null;
   try {
@@ -26,7 +29,11 @@ export default function App() {
   useEffect(() => {
     const on = () => setRoute(readRoute());
     window.addEventListener("hashchange", on);
-    return () => window.removeEventListener("hashchange", on);
+    window.addEventListener("popstate", on);
+    return () => {
+      window.removeEventListener("hashchange", on);
+      window.removeEventListener("popstate", on);
+    };
   }, []);
 
   if (route.page === "public") {

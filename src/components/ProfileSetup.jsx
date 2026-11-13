@@ -48,7 +48,7 @@ export default function ProfileSetup({ session, onDone }) {
           <label>아이디 (공개 페이지 주소)</label>
           <input placeholder="예: emily" value={username} onChange={(e) => setUsername(e.target.value)} />
           <div className="hint" style={{ margin: 0 }}>
-            {window.location.host}/#/u/<b>{handle || "아이디"}</b>
+            {window.location.host}/u/<b>{handle || "아이디"}</b>
             {username && !validHandle && " — 영어 소문자·숫자·-·_ 로 3~20자"}
           </div>
         </div>

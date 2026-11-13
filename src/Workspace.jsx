@@ -24,7 +24,7 @@ export default function Workspace({ initial, onChange, readOnly = false, cloud =
   const [state, setState] = useState(initial);
   const stateRef = useRef(initial);
   const [currentTripId, setCurrentTripIdRaw] = useState(openTripId ?? null);
-  // 주소(#/u/아이디/여행)로 여행을 여닫을 수 있게: 바깥에서 정해주면 따른다
+  // 주소(/u/아이디/여행)로 여행을 여닫을 수 있게: 바깥에서 정해주면 따른다
   useEffect(() => {
     if (openTripId !== undefined) setCurrentTripIdRaw(openTripId);
   }, [openTripId]);

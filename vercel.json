@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/u/:p*", "destination": "/api/page?p=:p*" }
+  ]
+}
