@@ -560,3 +560,10 @@ button.miniDay{cursor:pointer;font-weight:800;}
 .lightbox img{max-height:calc(100% - 50px);}
 .lightboxCap{color:#fff;font-size:15px;font-weight:600;text-align:center;}
 @media (max-width:640px){ .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;} .galTitle{font-size:13px;} .galWhere{font-size:11px;} }
+
+/* 여행 상세(PC): 왼쪽 카드만 스크롤, 오른쪽 지도는 화면에 고정 */
+.detailWrap{overflow:clip;}
+@media (min-width:981px){
+  .content{align-items:start;}
+  .content > .right{position:sticky;top:16px;height:calc(100vh - 32px);min-height:520px;}
+}
