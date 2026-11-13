@@ -14,7 +14,7 @@ const DEFAULT_VIEW = {
 
 // 지도: 국내 여행은 카카오맵, 해외 여행은 OpenStreetMap(Leaflet)
 // 카카오가 안 뜨면 자동으로 OSM으로 대신 보여준다.
-export default function TripMap({ isDomestic, stops }) {
+export default function TripMap({ isDomestic, stops, lineColor = "#3B82F6" }) {
   const boxRef = useRef(null);
   const engineRef = useRef(null); // { type, map, ... }
   const [ready, setReady] = useState(0); // 지도가 새로 만들어질 때마다 증가
@@ -70,6 +70,14 @@ export default function TripMap({ isDomestic, stops }) {
       if (box) box.innerHTML = "";
     };
   }, [isDomestic]);
+
+  // 선 색: 여행 테마 색의 진한 버전
+  useEffect(() => {
+    const eng = engineRef.current;
+    if (!eng) return;
+    if (eng.type === "leaflet") eng.line.setStyle({ color: lineColor });
+    else eng.line.setOptions({ strokeColor: lineColor });
+  }, [ready, lineColor]);
 
   // 2) 마커·선 다시 그리기 (스팟이 바뀔 때마다)
   const placed = stops.filter((s) => s.lat && s.lng);

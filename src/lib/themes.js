@@ -143,3 +143,11 @@ export function applyTheme(trip, themeKey, customHex) {
     applyPreset(trip, themeKey);
   }
 }
+
+// 지도 경로 선 색: 테마 색의 진한 버전 (어떤 테마든 지도 위에서 잘 보이게)
+export function lineColorFor(hex) {
+  const accent = normalizeHex(hex) || "#BFE7FB";
+  const [h, s0, l] = rgbToHsl(...hexToRgb(accent));
+  const s = s0 < 0.25 ? s0 * 0.5 : Math.min(0.8, Math.max(0.5, s0)); // 흰색·회색 테마는 진한 회색
+  return rgbToHex(...hslToRgb(h, s, Math.min(l, 0.4)));
+}

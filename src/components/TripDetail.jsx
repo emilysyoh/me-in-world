@@ -10,6 +10,7 @@ import TripMap from "./TripMap.jsx";
 import { removePhotos, findPhotoMeta } from "../lib/photos.js";
 import CoverCropModal from "./CoverCropModal.jsx";
 import PhotoGallery from "./PhotoGallery.jsx";
+import { lineColorFor } from "../lib/themes.js";
 
 // 여행 상세: Day 탭 + 스팟 목록 + 지도
 // photoApi: 계정 모드일 때만 { upload(tripId, stopId, file) → {path,w,h} }
@@ -261,7 +262,7 @@ export default function TripDetail({ trip, userName, update, onEdit, readOnly = 
             {readOnly && !day.stops.length && <div className="hint">이 날은 아직 스팟이 없어요.</div>}
           </div>
           <div className="right">
-            <TripMap isDomestic={!!trip.isDomestic} stops={day.stops} />
+            <TripMap isDomestic={!!trip.isDomestic} stops={day.stops} lineColor={lineColorFor(trip.color)} />
           </div>
         </div>
         )}
