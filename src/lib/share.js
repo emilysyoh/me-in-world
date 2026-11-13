@@ -1,3 +1,4 @@
+import { romanize } from "./romanize.js";
 // 공개 페이지 주소 공유: 휴대폰에서는 공유 창(카톡 등), 컴퓨터에서는 클립보드 복사
 export function publicUrl(username) {
   return `${window.location.origin}/#/u/${username}`;
@@ -44,18 +45,20 @@ export { copyText };
 
 // ===== 여행별 공개 주소: #/u/아이디/여행이름 =====
 function slugify(s) {
-  const v = String(s || "")
+  const v = romanize(s)
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "") // é → e
     .toLowerCase()
     .trim()
     .replace(/[\s_]+/g, "-")
-    .replace(/[^\p{L}\p{N}-]/gu, "")
+    .replace(/[^a-z0-9-]/g, "")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
   return v || "trip";
 }
 
 // 공개된 여행들에 겹치지 않는 주소 이름을 붙인다 (보는 사람·주인 모두 같은 결과가 나오게 날짜·id 순으로 정함)
-// 같은 이름이면 연도를 붙이고(busan-2026), 그래도 겹치면 -2, -3
+// 같은 이름이면 시작 날짜를 붙이고(busan-2026-07-23), 그래도 겹치면 -2, -3
 export function tripSlugs(trips) {
   const pub = (trips || []).filter((t) => t.visibility === "public");
   const sorted = [...pub].sort((a, b) => String(a.startDate || "9999").localeCompare(String(b.startDate || "9999")) || String(a.id).localeCompare(String(b.id)));
@@ -66,7 +69,7 @@ export function tripSlugs(trips) {
   const out = new Map();
   for (const t of sorted) {
     let s = base.get(t.id);
-    if (count[s] > 1 && t.startDate) s = `${s}-${String(t.startDate).slice(0, 4)}`;
+    if (count[s] > 1 && t.startDate) s = `${s}-${t.startDate}`;
     let final = s;
     for (let n = 2; used.has(final); n++) final = `${s}-${n}`;
     used.add(final);
