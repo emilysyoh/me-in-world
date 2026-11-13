@@ -9,12 +9,14 @@ import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import TripMap from "./TripMap.jsx";
 import { removePhotos, findPhotoMeta } from "../lib/photos.js";
 import CoverCropModal from "./CoverCropModal.jsx";
+import PhotoGallery from "./PhotoGallery.jsx";
 
 // 여행 상세: Day 탭 + 스팟 목록 + 지도
 // photoApi: 계정 모드일 때만 { upload(tripId, stopId, file) → {path,w,h} }
 export default function TripDetail({ trip, userName, update, onEdit, readOnly = false, showVisibility = false, photoApi = null, tripLink = null }) {
   const [linkMsg, setLinkMsg] = useState("");
   const [dayIdx, setDayIdx] = useState(0);
+  const [gallery, setGallery] = useState(false); // "모아보기" 탭
   const [geoStatus, setGeoStatus] = useState({}); // stopId -> "pending" | "fail" | "error"
   const attempted = useRef(new Set()); // 같은 검색어를 반복 요청하지 않게
   const [photoBusy, setPhotoBusy] = useState({}); // stopId -> true (올리는 중)
@@ -175,12 +177,25 @@ export default function TripDetail({ trip, userName, update, onEdit, readOnly = 
 
         <div className="dayTabs">
           {trip.days.map((d, i) => (
-            <button key={d.id} className={"tab" + (i === safeDayIdx ? " active" : "")} onClick={() => setDayIdx(i)}>
+            <button
+              key={d.id}
+              className={"tab" + (!gallery && i === safeDayIdx ? " active" : "")}
+              onClick={() => {
+                setDayIdx(i);
+                setGallery(false);
+              }}
+            >
               {d.label || `Day ${i + 1}`}
             </button>
           ))}
+          <button className={"tab galTab" + (gallery ? " active" : "")} onClick={() => setGallery(true)}>
+            📷 모아보기
+          </button>
         </div>
 
+        {gallery ? (
+          <PhotoGallery trip={trip} />
+        ) : (
         <div className="content">
           <div className="left">
             <DndContext
@@ -249,6 +264,7 @@ export default function TripDetail({ trip, userName, update, onEdit, readOnly = 
             <TripMap isDomestic={!!trip.isDomestic} stops={day.stops} />
           </div>
         </div>
+        )}
       </div>
       {cropPath && findPhotoMeta(trip, cropPath) && (
         <CoverCropModal

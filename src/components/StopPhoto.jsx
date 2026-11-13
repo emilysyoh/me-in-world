@@ -2,10 +2,11 @@ import { useRef, useState } from "react";
 import { usePhotoUrl } from "../lib/photos.js";
 
 // 크게 보기
-export function PhotoLightbox({ url, alt, onClose }) {
+export function PhotoLightbox({ url, alt, caption, onClose }) {
   return (
     <div className="lightbox" role="dialog" aria-label="사진 크게 보기" onClick={onClose}>
       <img src={url} alt={alt} />
+      {caption && <div className="lightboxCap">{caption}</div>}
       <button type="button" className="lightboxClose" aria-label="닫기" onClick={onClose}>
         ✕
       </button>
