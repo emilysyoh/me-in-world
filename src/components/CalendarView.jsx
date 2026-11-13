@@ -255,7 +255,7 @@ function YearCalendar({ trips, userName, year, onNav, onOpen, onPickMonth }) {
                       <i style={{ background: t.color || "#e5e7eb" }} aria-hidden="true" />
                       <span className="miniTripName">{titleForTrip(t, userName)}</span>
                       <span className="miniTripDate">
-                        {md(t._s)}–{md(t._e)}
+                        {md(t._s) === md(t._e) ? md(t._s) : `${md(t._s)}–${md(t._e)}`}
                       </span>
                     </button>
                   ))}

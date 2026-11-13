@@ -34,6 +34,7 @@ export function cardTitleLines(trip, userName) {
 
 export function dateRangeLabel(trip) {
   if (!trip.startDate || !trip.endDate) return "기간: 미정";
+  if (trip.startDate === trip.endDate) return `기간: ${trip.startDate}`; // 당일치기
   return `기간: ${trip.startDate} ~ ${trip.endDate}`;
 }
 
@@ -66,5 +67,6 @@ export function newStop() {
 export function cardDateRange(start, end) {
   const s = String(start);
   const e = String(end);
+  if (s === e) return s; // 당일치기
   return s.slice(0, 4) === e.slice(0, 4) ? `${s} ~ ${e.slice(5)}` : `${s} ~ ${e}`;
 }
