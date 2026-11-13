@@ -120,7 +120,7 @@ export default function StopCard({ stop, index, status, readOnly = false, photo 
           <div className="spotNum">{index + 1}.</div>
           <input
             value={name}
-            placeholder="스팟 이름 (입력)"
+            placeholder="캡션 입력"
             onChange={(e) => setName(e.target.value)}
             onBlur={saveQuiet}
             onKeyDown={onEnter}
