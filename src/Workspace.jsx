@@ -137,7 +137,24 @@ export default function Workspace({ initial, onChange, readOnly = false, cloud =
     <div className="app">
       <div className="topbar">
         <div className="brandWrap">
-          <div className="brand" id="brand">
+          <div
+            className="brand"
+            id="brand"
+            role="link"
+            tabIndex={0}
+            title="홈으로"
+            style={{ cursor: "pointer" }}
+            onClick={() => {
+              if (currentTripId) setCurrentTripId(null);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                if (currentTripId) setCurrentTripId(null);
+                window.scrollTo(0, 0);
+              }
+            }}
+          >
             <span id="brandText">{name}-in-World</span>
             <img id="brandLogo" src={characterSrc(character, bag)} alt="" />
           </div>
