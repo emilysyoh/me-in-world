@@ -16,11 +16,13 @@ export const EMOJI_GROUPS = [
 
 let cache = null;
 
-// [{ e: "🐵", n: "원숭이 얼굴", g: 3, k: "원숭이 얼굴 동물 바나나 ..." }]
+// [{ e: "🐵", n: "원숭이 얼굴", g: 3, k: "원숭이 얼굴 동물 바나나 ... monkey face animal ..." }]
+// 검색어는 한국어 + 영어 둘 다 넣는다
 export async function loadEmojis() {
   if (cache) return cache;
-  const mod = await import("emojibase-data/ko/compact.json");
+  const [mod, enMod] = await Promise.all([import("emojibase-data/ko/compact.json"), import("emojibase-data/en/compact.json")]);
   const data = mod.default || mod;
+  const en = new Map((enMod.default || enMod).map((x) => [x.hexcode, [x.label, ...(x.tags || [])].join(" ")]));
   cache = data
     .filter((x) => typeof x.group === "number" && x.group !== 2) // 2 = 피부색 등 조합용 부품
     .sort((a, b) => a.order - b.order)
@@ -28,7 +30,7 @@ export async function loadEmojis() {
       e: x.unicode,
       n: x.label,
       g: x.group,
-      k: [x.label, ...(x.tags || [])].join(" ").toLowerCase(),
+      k: [x.label, ...(x.tags || []), en.get(x.hexcode) || ""].join(" ").toLowerCase(),
     }));
   return cache;
 }

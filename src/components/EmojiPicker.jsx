@@ -56,7 +56,7 @@ export default function EmojiPicker({ value, onPick }) {
           <input
             className="emojiSearch"
             autoFocus
-            placeholder="검색 (예: 카페, 비행기, 하트)"
+            placeholder="검색 (예: 카페, plane, heart)"
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
