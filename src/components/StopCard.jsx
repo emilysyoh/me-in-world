@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import EmojiPicker from "./EmojiPicker.jsx";
@@ -14,6 +14,24 @@ function joinTime(hh, mm) {
 
 // 스팟 카드 하나: 이모지 · 시간 · 이름 · 검색어(Query) · 인식 상태
 // photo: 사진 기능(계정 모드에서만) { isCover, busy, onPick(file), onRemove(), onSetCover() }
+// 캡션 입력칸: 길면 줄이 늘어나는 입력칸 (Enter 는 줄바꿈 대신 반영)
+function AutoGrowText({ value, ...rest }) {
+  const ref = useRef(null);
+  const fit = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = el.scrollHeight + "px";
+  };
+  useLayoutEffect(fit, [value]);
+  useLayoutEffect(() => {
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
+    if (ro && ref.current) ro.observe(ref.current);
+    return () => ro && ro.disconnect();
+  }, []);
+  return <textarea ref={ref} rows={1} value={value} {...rest} />;
+}
+
 export default function StopCard({ stop, index, status, readOnly = false, photo = null, onSave, onApply, onDelete }) {
   // 왼쪽 손잡이로만 끌어서 순서 바꾸기 (폰에서도 스크롤과 안 헷갈림)
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: stop.id, disabled: readOnly });
@@ -118,7 +136,8 @@ export default function StopCard({ stop, index, status, readOnly = false, photo 
 
         <div className="spotNameWrap">
           <div className="spotNum">{index + 1}.</div>
-          <input
+          <AutoGrowText
+            className="captionInput"
             value={name}
             placeholder="캡션 입력"
             onChange={(e) => setName(e.target.value)}

@@ -577,3 +577,24 @@ button.miniDay{cursor:pointer;font-weight:800;}
 .lightbox img{cursor:default;}
 @media (min-width:641px){ .lightbox{padding:24px 84px;} }
 @media (max-width:640px){ .lightboxNav{width:40px;height:40px;font-size:28px;background:rgba(0,0,0,.35);} .lightboxNav.prev{left:8px;} .lightboxNav.next{right:8px;} }
+
+/* 캡션: 길면 여러 줄 */
+.spotNameWrap{align-items:flex-start !important;}
+.spotNameWrap .spotNum{line-height:1.4;}
+.spotNameWrap textarea.captionInput{display:block;width:100%;min-width:0;border:0 !important;background:transparent !important;padding:0 !important;margin:0;outline:none !important;resize:none;overflow:hidden;font:inherit;font-weight:700;font-size:12px;line-height:1.4;color:rgba(17,24,39,.92);word-break:keep-all;overflow-wrap:anywhere;}
+.spotNameWrap textarea.captionInput::placeholder{color:rgba(17,24,39,.35);}
+.spotNameWrap b{line-height:1.4;word-break:keep-all;overflow-wrap:anywhere;}
+
+/* 여행 상세(PC): 카드·지도 사이 경계선 끌어서 너비 조절 */
+.content{position:relative;}
+.splitter{display:none;}
+@media (min-width:981px){
+  .content{grid-template-columns:var(--leftW,420px) minmax(0,1fr);}
+  .splitter{display:block;position:absolute;top:0;bottom:0;left:var(--leftW,420px);width:14px;transform:translateX(-50%);z-index:500;cursor:col-resize;touch-action:none;}
+  .splitter::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:3px;transform:translateX(-50%);background:transparent;transition:background .15s;}
+  .splitter:hover::after,body.splitting .splitter::after{background:var(--detailAccent,#9ca3af);}
+  .splitter::before{content:"";position:sticky;top:calc(50vh - 20px);display:block;margin:0 auto;width:6px;height:40px;border-radius:999px;background:rgba(17,24,39,.18);}
+  .splitter:hover::before{background:rgba(17,24,39,.35);}
+}
+body.splitting{cursor:col-resize;user-select:none;}
+body.splitting iframe,body.splitting #map,body.splitting .right{pointer-events:none;}

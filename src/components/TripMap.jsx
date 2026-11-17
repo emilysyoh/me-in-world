@@ -71,6 +71,20 @@ export default function TripMap({ isDomestic, stops, lineColor = "#3B82F6" }) {
     };
   }, [isDomestic]);
 
+  // 지도 칸 크기가 바뀌면(너비 조절 등) 지도도 다시 맞춘다
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => {
+      const eng = engineRef.current;
+      if (!eng) return;
+      if (eng.type === "leaflet") eng.map.invalidateSize();
+      else eng.map.relayout();
+    });
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, []);
+
   // 선 색: 여행 테마 색의 진한 버전
   useEffect(() => {
     const eng = engineRef.current;

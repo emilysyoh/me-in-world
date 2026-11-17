@@ -14,10 +14,52 @@ import { lineColorFor } from "../lib/themes.js";
 
 // 여행 상세: Day 탭 + 스팟 목록 + 지도
 // photoApi: 계정 모드일 때만 { upload(tripId, stopId, file) → {path,w,h} }
+const LEFT_DEFAULT = 420;
+
 export default function TripDetail({ trip, userName, update, onEdit, readOnly = false, showVisibility = false, photoApi = null, tripLink = null }) {
   const [linkMsg, setLinkMsg] = useState("");
   const [dayIdx, setDayIdx] = useState(0);
   const [gallery, setGallery] = useState(false); // "모아보기" 탭
+
+  // 왼쪽(카드)·오른쪽(지도) 너비: 가운데 경계선을 끌어서 조절 (PC), 브라우저에 기억
+  const contentRef = useRef(null);
+  const [leftW, setLeftW] = useState(() => {
+    try {
+      return Number(localStorage.getItem("miw_leftW")) || LEFT_DEFAULT;
+    } catch (e) {
+      return LEFT_DEFAULT;
+    }
+  });
+  function clampLeft(w) {
+    const total = contentRef.current?.getBoundingClientRect().width || 1200;
+    return Math.round(Math.max(300, Math.min(w, total - 320)));
+  }
+  function saveLeftW(w) {
+    setLeftW(w);
+    try {
+      localStorage.setItem("miw_leftW", String(w));
+    } catch (e) {
+      /* 무시 */
+    }
+  }
+  function startSplit(e) {
+    e.preventDefault();
+    const box = contentRef.current.getBoundingClientRect();
+    let last = leftW;
+    document.body.classList.add("splitting");
+    const move = (ev) => {
+      last = clampLeft(ev.clientX - box.left);
+      setLeftW(last);
+    };
+    const up = () => {
+      document.body.classList.remove("splitting");
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      saveLeftW(last);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  }
   const [geoStatus, setGeoStatus] = useState({}); // stopId -> "pending" | "fail" | "error"
   const attempted = useRef(new Set()); // 같은 검색어를 반복 요청하지 않게
   const [photoBusy, setPhotoBusy] = useState({}); // stopId -> true (올리는 중)
@@ -197,7 +239,16 @@ export default function TripDetail({ trip, userName, update, onEdit, readOnly = 
         {gallery ? (
           <PhotoGallery trip={trip} />
         ) : (
-        <div className="content">
+        <div className="content" ref={contentRef} style={{ "--leftW": leftW + "px" }}>
+          <div
+            className="splitter"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="카드·지도 너비 조절"
+            title="끌어서 너비 조절 (더블클릭: 원래대로)"
+            onPointerDown={startSplit}
+            onDoubleClick={() => saveLeftW(LEFT_DEFAULT)}
+          />
           <div className="left">
             <DndContext
               sensors={sensors}
